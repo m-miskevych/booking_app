@@ -250,6 +250,7 @@ A personal trainer and their clients arrange training sessions through messages.
     - Each booking displays the date, session start and end times, and the status "Confirmed".
     - The client can view both future and past sessions, with past session status governed by section 18.2.
     - Bookings are sorted chronologically: future sessions from the soonest and past sessions from the most recent.
+    - A session that has started but not yet ended is shown among future sessions until it ends; after it ends, it is shown among past sessions.
     - Cancelled bookings are excluded from this overview and remain accessible in a separate cancelled booking history.
     - If the client has no bookings in the selected future or past session group, an appropriate message is displayed.
     - Dates and times are displayed in the `Europe/Bratislava` time zone.

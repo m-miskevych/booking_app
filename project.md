@@ -46,7 +46,8 @@ Detailed rules are defined in SPEC.MD.
 
 - Ruby on Rails for the backend and web interface.
 - PostgreSQL for users, availability, and bookings.
-- Authentication, email delivery, and hosting with HTTPS.
+- Authentication and email delivery.
+- HTTPS: the MVP runs locally and is shared over HTTPS through a temporary tunnel (Cloudflare Tunnel); permanent hosting is needed only for a later deployment.
 - Responsive layouts and PWA support for supported browsers and devices.
 
 ## INITIATIVE
@@ -57,24 +58,28 @@ Help trainers and their clients manage sessions in one mobile-first web app, red
 
 ### Objective
 
-Trainers and clients arrange sessions in the app instead of through messages.
+Trainers and clients can arrange sessions in the app on their own, without exchanging messages.
 
 ### Key Results
 
-Measured during an 8-week pilot with at least one trainer and their clients, starting on the production launch date.
+Measured in one moderated test of the local version with 1 trainer and 3 clients. The app runs on the moderator's laptop and is shared through a temporary HTTPS tunnel, so participants use their own phones and can install the app as a PWA. Each participant gets a list of tasks and works without help.
 
-- **KR1 — Adoption:** at least 80 % of the trainer's sessions held during the pilot are booked in the app.
-- **KR2 — Self-service:** at least 60 % of bookings in the pilot are created by clients themselves, not by the trainer.
-- **KR3 — Less messaging:** the average number of messages needed to arrange one session drops from the baseline to at most 1.
+- **KR1 — Independent use:** at least 90 % of the test tasks are completed without help from the moderator.
+- **KR2 — Self-service:** at least 80 % of the bookings created in the test are created by clients themselves, not by the trainer.
+- **KR3 — Faster than messages:** arranging one session in the app takes on average at most half the time it takes through messages in the baseline, with 0 messages exchanged.
 
 ### How the Key Results Are Measured
 
 No analytics features are added to the app (see "What Will Not Be in the MVP").
 
-- **Baseline:** in the week before launch, the trainer records how many sessions were held and how many messages it took to arrange them.
-- **KR1:** confirmed bookings in the pilot period (`bookings.status = 'confirmed'`), divided by the total number of sessions the trainer reports for the same period.
-- **KR2:** bookings where `created_by_id = client_id`, divided by all bookings created during the pilot.
-- **KR3:** a short questionnaire for the trainer at the end of the pilot, compared with the baseline.
+- **Baseline:** before the test, the trainer and each client arrange one session through chat messages; the moderator records the number of messages and the time from the first message to the agreed time.
+- **Invitations in the test:** the local version does not send real emails; invitations open in `letter_opener` on the laptop. The moderator sends each client their invitation link. This is test setup and is not counted as a message in KR3.
+- **Test tasks:**
+  - Trainer: register, add three clients and send invitations, set availability for the next three days, book a session for one client, cancel a booking, remove a late cancellation marker.
+  - Clients: create an account from the invitation, book two sessions, view their bookings, cancel one session (including the late cancellation warning).
+- **KR1:** the moderator marks each task as completed with or without help; completed without help, divided by all tasks.
+- **KR2:** bookings created during the test where `created_by_id = client_id`, divided by all bookings created during the test (one database query).
+- **KR3:** the moderator measures the time from opening the app to a confirmed booking and compares the average with the baseline.
 
 ## EPICS AND USER STORIES
 
