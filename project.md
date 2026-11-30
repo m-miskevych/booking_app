@@ -55,6 +55,27 @@ Detailed rules are defined in SPEC.MD.
 
 Help trainers and their clients manage sessions in one mobile-first web app, reducing the time spent arranging them through messages.
 
+### Objective
+
+Trainers and clients arrange sessions in the app instead of through messages.
+
+### Key Results
+
+Measured during an 8-week pilot with at least one trainer and their clients, starting on the production launch date.
+
+- **KR1 — Adoption:** at least 80 % of the trainer's sessions held during the pilot are booked in the app.
+- **KR2 — Self-service:** at least 60 % of bookings in the pilot are created by clients themselves, not by the trainer.
+- **KR3 — Less messaging:** the average number of messages needed to arrange one session drops from the baseline to at most 1.
+
+### How the Key Results Are Measured
+
+No analytics features are added to the app (see "What Will Not Be in the MVP").
+
+- **Baseline:** in the week before launch, the trainer records how many sessions were held and how many messages it took to arrange them.
+- **KR1:** confirmed bookings in the pilot period (`bookings.status = 'confirmed'`), divided by the total number of sessions the trainer reports for the same period.
+- **KR2:** bookings where `created_by_id = client_id`, divided by all bookings created during the pilot.
+- **KR3:** a short questionnaire for the trainer at the end of the pilot, compared with the baseline.
+
 ## EPICS AND USER STORIES
 
 ### EPIC 1: Accounts, Invitations, and Login
