@@ -66,7 +66,7 @@ A personal trainer and their clients arrange training sessions through messages.
     - The email contains a link to create an account.
     - The invitation can be accepted for 3 days after it is sent. Once this period expires, it can no longer be used to create an account.
     - Opening an invalid or expired invitation displays a clear error message.
-    - Sending an invitation does not activate the client's account.
+    - Sending an invitation does not complete the client's account; the client must still accept the invitation.
 
 - **2.3 The trainer can resend an invitation that has expired without being accepted.**
   - **Acceptance criteria:**
@@ -97,6 +97,7 @@ A personal trainer and their clients arrange training sessions through messages.
     - Availability ranges for the same trainer must not overlap. An overlapping range is not saved and an error message is displayed.
     - Adjacent ranges are allowed, for example 08:00–12:00 and 12:00–15:00.
     - The availability applies only to the selected date and does not recur automatically.
+    - A range lies within one date and ends at 23:30 at the latest.
     - Times offered to clients follow sections 12 and 13.
 
 - **3.2 The trainer can edit an existing availability range.**
@@ -417,7 +418,7 @@ A personal trainer and their clients arrange training sessions through messages.
 
 ## Out of Scope
 
-- **Payments and Billing:** The app will not process payments, issue invoices, or record fee amounts or fee payments. For late cancellations, it will store only the "Late Cancellation" marker.
+- **Payments and Billing:** The app will not process payments, issue invoices, or record fee amounts or fee payments. For late cancellations, it will store only the "Late Cancellation" marker. The late cancellation warning informs the client that a fee may apply; the amount and payment are agreed outside the app.
 - **Chat:** Communication between trainers and clients will take place outside the app.
 - **Public Client Registration and Trainer Search:** Clients will gain access only through an invitation from a specific trainer. Public client registration and searching for trainers will not be supported.
 - **Booking Approval:** Bookings will be confirmed immediately without trainer approval.

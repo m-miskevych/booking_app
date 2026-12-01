@@ -46,7 +46,7 @@ These are created in step 1 and do not exist before it, except `bin/rails demo:s
 
 ## Commit Messages
 
-Use `type: description`, as in the existing history: `docs: …`, `feat: …`, `fix: …`, `test: …`, `chore: …`.
+Use `type: description`: `docs: …`, `feat: …`, `fix: …`, `test: …`, `chore: …`.
 
 ## Lessons Learned
 

@@ -109,7 +109,7 @@ Rails (single Puma process)
 
 ### 2.4 Global Conventions
 
-- **Language:** the only user-facing locale is `sk`. All text (screens, validations, errors, statuses, emails, Stimulus text) lives in `config/locales/*.sk.yml`. No hard-coded Slovak strings in HAML, Ruby, or JavaScript. Stimulus receives translated text from the server through `data-*` attributes.
+- **Language:** the only user-facing locale is `sk`. All text (screens, validations, errors, statuses, emails, Stimulus text) lives in `config/locales/` (`sk.yml`, `devise.sk.yml`, `devise_invitable.sk.yml`). No hard-coded Slovak strings in HAML, Ruby, or JavaScript. Stimulus receives translated text from the server through `data-*` attributes.
 - **Time:** `config.time_zone = "Europe/Bratislava"`. The database stores UTC (`timestamp(6) without time zone`). Dates in forms use `YYYY-MM-DD`, times use `HH:MM`. Displayed format: `d. M. yyyy` and `HH:MM`, for example `3. 12. 2026, 10:30–11:30`.
 - **Visual identity (D13):** application name "Rezervácie tréningov", short name "Tréningy"; one accent color (Tailwind `emerald-600`) on neutral grays; app icon is a simple generated square with the letter "T" in the accent color.
 - **Status labels (Slovak):** booking "Potvrdená" / "Zrušená"; marker "Neskoré zrušenie"; client "Aktívny" / "Neaktívny"; invitation states in §4.6.

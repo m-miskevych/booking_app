@@ -77,6 +77,7 @@ No analytics features are added to the app (see "What Will Not Be in the MVP").
 - **Test tasks:**
   - Trainer: register, add three clients and send invitations, set availability for the next three days, book a session for one client, cancel a booking, remove a late cancellation marker.
   - Clients: create an account from the invitation, book two sessions, view their bookings, cancel one session (including the late cancellation warning).
+  - Timing for the late cancellation: the trainer also sets availability 6–12 hours after the start of the test; at least one client books a session in this window and later cancels it, which triggers the warning and the marker. The trainer's task "remove a late cancellation marker" is done only after that cancellation.
 - **KR1:** the moderator marks each task as completed with or without help; completed without help, divided by all tasks.
 - **KR2:** bookings created during the test where `created_by_id = client_id`, divided by all bookings created during the test (one database query).
 - **KR3:** the moderator measures the time from opening the app to a confirmed booking and compares the average with the baseline.
@@ -89,7 +90,7 @@ Support independent trainer registration and invitation-only client access.
 
 - **US1.1:** As a trainer, I want to register so that I can manage clients and sessions.
 - **US1.2:** As a trainer, I want to create client records and send or resend invitations so that clients can join.
-- **US1.3:** As an invited client, I want my name and email prefilled and to set a strong password so that I can activate my account.
+- **US1.3:** As an invited client, I want my name and email prefilled and to set a strong password so that I can complete my account.
 - **US1.4:** As a client, I want to be linked to the inviting trainer so that I can book their sessions.
 - **US1.5:** As a trainer or client, I want to log in, log out, and reset my password so that I can manage access to my account.
 - **US1.6:** As a trainer, I want to edit client details and deactivate or reactivate clients so that I can maintain my client list.
