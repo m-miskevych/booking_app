@@ -116,9 +116,9 @@ Rails (single Puma process)
 - **Fixed texts required by SPEC:**
   - No available times: "Na tento deň nie sú dostupné žiadne termíny" (SPEC 8.1).
   - No connection: "Nie ste pripojený k internetu. Skontrolujte pripojenie a skúste to znova." (§7.11).
-  - Late warning, booking (SPEC 9.1): "Tréning začína o menej ako 12 hodín. Ak ho zrušíte, zrušenie bude označené ako „Neskoré zrušenie“ a podlieha poplatku za zrušenie."
-  - Late warning, cancellation (SPEC 11.1): "Do začiatku tréningu zostáva menej ako 12 hodín. Zrušenie bude označené ako „Neskoré zrušenie“ a podlieha poplatku za zrušenie."
-  - Deactivated client opening an invitation or logging in (SPEC 7.1): "Váš prístup bol deaktivovaný. Kontaktujte svojho trénera."
+  - Late warning, booking (SPEC 9.1): "Tréning začína o menej ako 12 hodín. Ak ho zrušíte, zrušenie bude označené ako „Neskoré zrušenie“ a môže byť spoplatnené."
+  - Late warning, cancellation (SPEC 11.1): "Do začiatku tréningu zostáva menej ako 12 hodín. Zrušenie bude označené ako „Neskoré zrušenie“ a môže byť spoplatnené."
+  - Deactivated client opening an invitation (SPEC 7.1) or logging in with correct credentials (SPEC 7.2 requires only the rejection; the same text is used): "Váš prístup bol deaktivovaný. Kontaktujte svojho trénera."
 
 ---
 
@@ -409,7 +409,7 @@ No status columns exist for clients or invitations (D10). Each state is a model 
 | State | Blocks time | Shown in |
 |---|---|---|
 | `confirmed` | yes | calendars, planned and past tabs |
-| `cancelled` | no | cancelled tab only |
+| `cancelled` | no | "Zrušené" tabs, trainer cancellations overview (§7.6), booking details |
 
 **Allowed transitions**
 
@@ -448,14 +448,14 @@ Everything not in this table is forbidden, in particular: `cancelled` → `confi
 | `reset_password_within` | `15.minutes` | SPEC 19.2 |
 | `sign_in_after_reset_password` | `false` | After recovery the user logs in normally; a deactivated client stays blocked |
 | `invite_for` | `3.days` | SPEC 2.2 (the app also checks §4.6) |
-| `password_length` | `12..128` | SPEC 17.1 |
+| `password_length` | `1..128` | Devise `:validatable` enforces only the maximum (SPEC 17.1, error `too_long`); the minimum of 12 is checked only by `PasswordStrengthValidator` (§5.2), so a short password gets one message, not two |
 | `case_insensitive_keys`, `strip_whitespace_keys` | `[:email]` | Email normalization |
 | `send_password_change_notification` | `false` | No extra emails (SPEC Out of Scope) |
 | Mailer delivery | Devise default `deliver_now` | D4 |
 
 **Sessions** use the Rails cookie store: `httponly`, `secure` in production, `SameSite=Lax`. There is no "remember me"; a session ends when the browser session ends or on logout.
 
-**Login eligibility** is enforced by overriding `active_for_authentication?`: it returns `true` only for a trainer, or for a client that is active and completed. `inactive_message` returns `:deactivated` for an inactive client (message in §2.4) and `:not_completed` for an incomplete client. Devise checks this on **every** request (Warden hook), so a client deactivated while logged in loses access on the next request (SPEC 6A.1).
+**Login eligibility** is enforced by overriding `active_for_authentication?`: it returns `true` only for a trainer, or for a client that is active and completed. `inactive_message` returns `:deactivated` for an inactive client (message in §2.4) and `:not_completed` for an incomplete client. An incomplete client has no password, so in practice login already fails at the password check; `:not_completed` is only a fallback and is translated with the same text as invalid credentials (Devise `invalid`), so it never reveals that the record exists. Devise checks this on **every** request (Warden hook), so a client deactivated while logged in loses access on the next request (SPEC 6A.1).
 
 **Redirects:** after login, a trainer goes to `/trainer/calendar` and a client to `/client/calendar`. After logout, the user goes to the login page.
 
@@ -466,18 +466,19 @@ Everything not in this table is forbidden, in particular: `cancelled` → `confi
 | Rule | Error key | Slovak message |
 |---|---|---|
 | At least 12 characters | `too_short` | "Heslo musí mať aspoň 12 znakov." |
+| At most 128 characters (Devise `:validatable`, §5.1) | `too_long` | "Heslo môže mať najviac 128 znakov." |
 | At least one uppercase letter (`[[:upper:]]`) | `missing_uppercase` | "Heslo musí obsahovať aspoň jedno veľké písmeno." |
 | At least one digit | `missing_digit` | "Heslo musí obsahovať aspoň jednu číslicu." |
 | At least one special character (not a letter, digit, or whitespace) | `missing_special` | "Heslo musí obsahovať aspoň jeden špeciálny znak." |
 
-All unmet rules are reported at once (SPEC 17.1). The same four rules are shown as hints next to every password field; the Stimulus `password-hints` controller marks them as fulfilled while typing, but only the server decides.
+All unmet rules are reported at once (SPEC 17.1). The four minimum rules (length 12, uppercase, digit, special character) are shown as hints next to every password field; the Stimulus `password-hints` controller marks them as fulfilled while typing, but only the server decides.
 
 ### 5.3 Invitations
 
 - Sending is done only by `Invitations::Send` (§6.3), never by a public route. It calls the Devise Invitable API with the trainer as inviter. This generates a new token (stored as a digest), sets `invitation_created_at` and `invitation_sent_at`, and sends the email synchronously.
 - If SMTP raises an error, the service rolls back the token and timestamps, so the invitation stays in its previous state, and returns an `invalid` result with the error `email_delivery_failed` (§7.10).
 - The email link points to `GET /users/invitation/accept?invitation_token=…`.
-- Acceptance (`Invitations::Accept`) requires: valid token, state "Valid" by §4.6, active client, strong password. On success it sets the password and `invitation_accepted_at`, clears the token, and logs the client in. The same record is completed; no new user is created.
+- Acceptance (`Invitations::Accept`) requires: valid token, state "Valid" by §4.6, active client, strong password. On success it sets the password and `invitation_accepted_at` and clears the token; `Users::InvitationsController` then signs the client in (services have no access to the session, §6.3). The same record is completed; no new user is created.
 - Opening the link or failing validation does **not** consume the token.
 - A deactivated client opening a valid link sees the deactivation message (§2.4) and no form.
 - An invalid, expired, or used token shows "Pozvánka je neplatná alebo jej platnosť vypršala. Kontaktujte svojho trénera." and no form.
@@ -784,7 +785,7 @@ A trainer booking never changes availability and never makes neighboring time bo
 
 **`Bookings::Cancel`**
 
-1. The actor is the booking's trainer, or the booking's client (active, completed), otherwise `404`.
+1. Precondition, not a service result: the controller loads the booking through the actor's `policy_scope`, so the actor is the booking's trainer or its client; any other booking is `404` before the service runs (§5.5, §6.1). A client actor is active and completed by login eligibility (§5.1).
 2. Status is `confirmed`, otherwise `invalid` (`already_cancelled`).
 3. `starts_at > now`, otherwise `invalid` (`start_in_past`) (SPEC 18.2).
 4. Client actor and `starts_at - now < 12 h`: if not acknowledged → `confirmation_required`; if acknowledged → marker `true`.
@@ -1012,7 +1013,7 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
 | 15.1 | 7 | Client cancel < 12 h → marker (also for trainer-created bookings); exactly 12 h and trainer cancel → no marker; marker tied to one booking; no amount or payment stored. |
 | 15.2 | 7 | Only the booking's trainer can remove; client and other trainers rejected; both views update; booking stays cancelled. |
 | 16.1 | 3–8 | With two trainers and their clients: every read and write route rejects foreign data (404/403 for records in the URL, including direct links; 422 without revealing existence for forged form inputs such as `client_id`); each client has exactly one trainer. |
-| 17.1 | 2, 3, 4 | For registration, invitation acceptance, and recovery: 11 characters rejected, compliant 12 accepted, missing uppercase / digit / special each rejected; all unmet rules shown. |
+| 17.1 | 2, 3, 4 | For registration, invitation acceptance, and recovery: 11 characters rejected with exactly one length message, compliant 12 and 128 accepted, 129 rejected, missing uppercase / digit / special each rejected; all unmet rules shown. |
 | 18.1 | 7 | No route or parameter changes time or client (forged `PATCH` rejected); cancel + new booking follow their own rules; original record kept. |
 | 18.2 | 6, 7 | Create and cancel only while start is strictly in the future; exact start and later rejected; ended uncancelled booking stays "Potvrdená" and visible. |
 | 19.1 | 3 | Both roles can request; existing completed account receives the link at its current email; generic response otherwise; incomplete client receives nothing. |

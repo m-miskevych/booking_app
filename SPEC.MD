@@ -234,7 +234,7 @@ A personal trainer and their clients arrange training sessions through messages.
     - Only a logged-in, active client with an existing account can create a booking, and only for themselves with their assigned trainer.
     - The client selects a date and an available session start time.
     - Eligibility under sections 12, 13, and 18.2 is checked at final confirmation, including after any warning. If eligibility is no longer satisfied, no booking is created and an appropriate error message is displayed.
-    - If cancelling at the current time would qualify as late under section 15.1, the app warns before creation that a subsequent cancellation will be marked as "Late Cancellation" and is subject to a cancellation fee. Otherwise, this warning is not displayed.
+    - If cancelling at the current time would qualify as late under section 15.1, the app warns before creation that a subsequent cancellation will be marked as "Late Cancellation" and a cancellation fee may apply. Otherwise, this warning is not displayed.
     - After seeing the warning, the client can confirm the booking or return without creating it.
     - The warning condition is checked again at final confirmation. If it now applies and the client has not confirmed the warning, the app displays it and requires confirmation before creating the booking.
     - Without confirmation of a required warning, no booking is created.
@@ -271,7 +271,7 @@ A personal trainer and their clients arrange training sessions through messages.
   - **Acceptance criteria:**
     - A logged-in, active client can cancel only their own booking, regardless of whether it was created by the client or the trainer.
     - Cancellation must satisfy section 18.2. A rejected cancellation leaves the booking unchanged.
-    - If cancellation qualifies as late under section 15.1, the app warns that the booking will be marked as "Late Cancellation" and is subject to a cancellation fee.
+    - If cancellation qualifies as late under section 15.1, the app warns that the booking will be marked as "Late Cancellation" and a cancellation fee may apply.
     - After seeing the warning, the client can confirm cancellation or keep the booking. Without confirmation, the booking remains unchanged and continues to block the time.
     - The late cancellation condition is evaluated at final confirmation. If it now applies and the client has not confirmed the warning, the app first displays it and requires confirmation.
     - Upon successful cancellation, the status changes from "Confirmed" to "Cancelled". Late cancellation marking follows section 15.1.
@@ -336,7 +336,7 @@ A personal trainer and their clients arrange training sessions through messages.
 
 - **17.1 The app requires strong passwords for both trainers and clients.**
   - **Acceptance criteria:**
-    - A password must contain at least 12 characters, one uppercase letter, one digit, and one special character.
+    - A password must contain at least 12 and at most 128 characters, one uppercase letter, one digit, and one special character.
     - A non-compliant password is rejected and the unmet requirements are displayed.
     - The rule applies to account creation and password recovery.
 
