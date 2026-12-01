@@ -820,7 +820,16 @@ Definitions: `now` is the current time. A range is **future** if `starts_at > no
 - Whole range (no times given): allowed only for a future range. For an in-progress range, the trainer must remove a part instead (`start_locked`).
 - Part `[start, end)`: both on half hours, inside the range, `start >= now`, `end > start`.
 - The same blocking rules for overlapping confirmed bookings as in Update.
-- Removing an inner part splits the range: the original record keeps `[old_start, start)` and a new record is created for `[end, old_end)`, atomically.
+- The result depends on where the removed part `[start, end)` lies; every case is atomic and never leaves an empty range (`ends_at > starts_at`, §4.3):
+
+  | Removed part | Result |
+  |---|---|
+  | Whole range (`start = old_start` and `end = old_end`) | The record is deleted, with the same rules as removing the whole range (future range only) |
+  | Beginning (`start = old_start`, `end < old_end`) | The record is shortened: `starts_at = end` |
+  | End (`start > old_start`, `end = old_end`) | The record is shortened: `ends_at = start` |
+  | Inner part (`start > old_start`, `end < old_end`) | The range is split: the original record keeps `[old_start, start)` and a new record is created for `[end, old_end)` |
+
+  For an in-progress range the beginning case cannot occur, because `start >= now > old_start`.
 
 No availability change cancels, moves, or edits a booking. After success the trainer returns to the calendar of that date.
 
