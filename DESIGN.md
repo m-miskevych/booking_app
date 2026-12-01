@@ -988,14 +988,14 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
 | 3.1 | 5 | Required fields; past start rejected; end after start; half-hour boundaries; several ranges per day; overlap rejected, adjacency allowed; applies only to the selected date; shown in the calendar. |
 | 3.2 | 5 | Same rules as 3.1; elapsed range unchangeable and visible; in-progress range keeps its start; affected future bookings block and are listed; session in progress blocks; no booking is changed; calendar and available times update. |
 | 3.3 | 5 | Whole and partial removal; inner removal splits into two ranges; half-hour boundaries; elapsed time protected; in-progress start kept; affected bookings block and are listed; removed time no longer offered. |
-| 4.1 | 5, 6, 8 | Own ranges and confirmed bookings (also outside availability) at correct times; client name and start–end; occupied time distinct; navigation to past and future; no cancelled or foreign bookings; Bratislava time. |
+| 4.1 | 5, 6, 8 | Own ranges and confirmed bookings (also outside availability) at correct times; client name and start–end; occupied time distinct; navigation to past and future; no cancelled or foreign bookings; Bratislava time; a trainer booking crossing midnight (23:30–00:30) is shown on both days in the day and week views (§7.8). |
 | 4.2 | 6, 7, 8 | Details show client, date, start–end, "Potvrdená"; cancel offered only before start; "Späť" returns to the same date. |
 
 **Bookings and overviews**
 
 | SPEC | Step | Must be verified |
 |---|---|---|
-| 5.1 | 6 | Only own active, completed clients selectable; required fields; trainer may book outside availability and with < 6 h notice; past and exact-start rejected; overlap and simultaneous conflict rejected with "no longer available"; success is "Potvrdená" in both views. |
+| 5.1 | 6 | Only own active, completed clients selectable; required fields; trainer may book outside availability and with < 6 h notice, including a session crossing midnight (23:30–00:30); past and exact-start rejected; overlap and simultaneous conflict rejected with "no longer available"; success is "Potvrdená" in both views. |
 | 6.1 | 7 | Own booking created by either role; any notice before start; status "Zrušená"; removed from calendar; no marker; history shows trainer as canceller; repeat cancel rejected. |
 | 8.1 | 5, 8 | Only own trainer's times; only eligible times (12, 13, 14); start and end shown; exact empty-state text; Bratislava time; no other clients' data. |
 | 9.1 | 6 | Only active, completed client, only for itself; eligibility rechecked at confirmation; warning only when < 12 h; confirm or return; boundary crossed while open requires warning; no booking without required acknowledgement; simultaneous attempts: one succeeds, other sees "no longer available"; success immediately "Potvrdená", no marker. |
@@ -1187,6 +1187,7 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
 | R11 | A later deployment uses hosting without `btree_gist` or HTTPS | Requirements listed in README (step 10, D12) |
 | R12 | Tests pass only locally | Same `bin/check` in CI; real PostgreSQL and browser; independent verifier (§8.2) |
 | R13 | Devise Invitable version generates different columns | Generated columns used and recorded as deviation (§4.2) |
+| R14 | Someone repeatedly submits wrong passwords for another user's email and triggers the per-email login limit (§5.6), so the real user cannot log in for a while | Accepted for the MVP: the window is only 3 minutes and access returns automatically; the per-email limit protects against password guessing. A later deployment may reconsider it (for example a limit per email and IP) |
 
 ### 10.2 Accepted Trade-offs
 
