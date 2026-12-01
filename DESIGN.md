@@ -975,8 +975,8 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
 | 2.2 | 4 | Only an active client gets an invitation; sent to the record's email; link works for 3 days from sending and not after; invalid and expired links show an error; sending does not complete the account. |
 | 2.3 | 4 | Expired, unaccepted invitation shows resend for an active client only; new link uses the current email and new 3 days; old link stays invalid; no new client record. |
 | 2.4 | 4 | Edit works before and after completion; validation and duplicates (own email allowed); new email logs in, old does not, password unchanged; history and trainer kept; before completion the old invitation stops working and a new one can be sent. |
-| 6A.1 | 4 | Only own client; future confirmed bookings block and are listed; otherwise inactive; login, existing session, and booking by either role are blocked; data and history stay visible to the trainer. |
-| 6A.2 | 4 | Only own client; completed client logs in with current email and old password; incomplete client still needs a valid invitation; no bookings restored; invitation validity not extended. |
+| 6A.1 | 4, 6 | Only own client; future confirmed bookings block and are listed; otherwise inactive; login and existing session are blocked and the client is no longer bookable (§4.6) (step 4); `Bookings::Create` rejects a deactivated client for both roles with `client_not_bookable` (step 6); data and history stay visible to the trainer. |
+| 6A.2 | 4, 6 | Only own client; completed client logs in with current email and old password and is bookable again (§4.6) (step 4); client and trainer can create a booking for the reactivated client (step 6); incomplete client still needs a valid invitation; no bookings restored; invitation validity not extended. |
 | 7.1 | 4 | Prefilled read-only name and email; strong password required; same record completed, linked to the inviting trainer, no duplicate; token single-use; deactivated client sees the deactivation message; invalid, expired, used links rejected. |
 | 7.2 | 3 | Only active, completed client logs in and lands on the client calendar; wrong credentials, incomplete and deactivated accounts rejected; access limited per 16.1. |
 | 7.3 | 3 | Logout shows login; direct links then require login. |
@@ -1104,7 +1104,7 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
 - **Scope**
   - Trainer client list, create, edit, details with invitation state and activity.
   - `Clients::Create`, `Clients::Update`, `Clients::ChangeActivation`, `Invitations::Send`, `Invitations::Accept`, policies, invitation mailer view, acceptance screen, invitation rate limits.
-  - Deactivation guard tested with booking factories (booking screens come later). The booking tabs in client details are added in steps 6–8.
+  - Deactivation guard tested with booking factories (booking screens come later). Blocking of booking creation for a deactivated client is verified in step 6. The booking tabs in client details are added in steps 6–8.
 - **SPEC coverage:** 2.1–2.4, 6A.1, 6A.2, 7.1; client part of 16.1; 17.1 for acceptance.
 - **Done when:** listed criteria pass; a trainer can create a client, send an invitation, and the client can accept it in development with `letter_opener` and land on the client calendar; `bin/check` passes.
 
@@ -1125,7 +1125,7 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
   - `Bookings::Create` (§7.3) with the warning flow; trainer booking form; client booking summary and confirmation; booking details for both roles (without cancellation).
   - Bookings appear in both calendars; client profile and client details get "Naplánované" and "Minulé" tabs.
   - Concurrency tests (§8.1).
-- **SPEC coverage:** 5.1, 9.1, 12.1, 13.1, 18.2 (creation), bookings part of 4.1, 4.2 and 10.1–10.2 (display parts).
+- **SPEC coverage:** 5.1, 9.1, 12.1, 13.1, 18.2 (creation), bookings part of 4.1, 4.2 and 10.1–10.2 (display parts), booking parts of 6A.1 and 6A.2.
 - **Done when:** listed criteria pass; exactly one of two simultaneous conflicting bookings succeeds; `bin/check` passes.
 
 ### Step 7 — Cancellation, Markers, and History
