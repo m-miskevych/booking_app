@@ -196,7 +196,7 @@ Database names: `booking_app_development`, `booking_app_test`, `booking_app_prod
 
 ### 3.3 Commands
 
-All commands run from the repository root. They are created in step 1.
+All commands run from the repository root. They are created in step 1, except `bin/rails demo:seed` (step 10). Testing on phones (§3.4) is set up in step 9.
 
 | Purpose | Command |
 |---|---|

@@ -21,7 +21,7 @@ Read these before any implementation or verification:
 
 ## Commands
 
-These are created in step 1 and do not exist before it.
+These are created in step 1 and do not exist before it, except `bin/rails demo:seed` (step 10) and testing on phones (step 9).
 
 | Purpose | Command |
 |---|---|
