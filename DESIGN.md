@@ -153,7 +153,7 @@ app/
     time_input.rb  # parsing of local dates and times (§7.1)
   validators/      password_strength_validator.rb
   views/           trainer/, client/, users/, layouts/, shared/, devise mailer views
-  javascript/controllers/  confirm, password_toggle, password_hints, session_end
+  javascript/controllers/  confirm, password_hints, password_toggle, session_end, calendar_view
 config/
   locales/         sk.yml, devise.sk.yml, devise_invitable.sk.yml
   initializers/    devise.rb, rate_limits.rb
@@ -178,6 +178,18 @@ spec/
 | `app/javascript/controllers/` | Stimulus controllers. They never decide authorization or validity. |
 | `config/locales/` | All Slovak text. |
 | `spec/` | All tests (§8). |
+
+**Stimulus controllers** (exactly these; none of them decides authorization or validity, the server always does):
+
+| Controller | Purpose | Step |
+|---|---|---|
+| `confirm` | Confirmation dialogs, for example cancellation and warnings (§6.5) | 7 |
+| `password_hints` | Marks the password rules (§5.2) as fulfilled while typing | 3 |
+| `password_toggle` | Shows or hides the typed password on every password field | 3 |
+| `session_end` | Shows the computed session end (start + 60 min) in the trainer booking form (§6.5); the server computes the stored end | 6 |
+| `calendar_view` | Trainer calendar without a valid `view`: switches screens ≥ 768 px to the week view (§6.6) | 8 |
+
+Step 1 may add one temporary controller for the smoke test; step 3 removes it with the temporary home page.
 
 ### 3.2 Configuration
 
@@ -677,11 +689,11 @@ Turbo is used for navigation and for replacing the form or the available-times f
 |---|---|
 | Registration | Name, email, password, password confirmation, password hints. Button "Vytvoriť účet". Reached from login via "Registrovať sa ako tréner". Success: logged in, calendar opens. |
 | Login (shared) | Email, password, link "Zabudnuté heslo", link "Registrovať sa ako tréner". |
-| Calendar | Title, switch "Deň / Týždeň", date with arrows and "Dnes". Hour axis on the left, one column per day. Availability as shaded ranges; confirmed bookings as blocks with client name and start–end time, visually distinct from free availability. Button "Pridať" → "Dostupnosť" or "Rezervácia". Clicking availability opens its edit form; clicking a booking opens its details. Default view: day on mobile (< 768 px), week on wider screens. Cancelled bookings are not shown. |
+| Calendar | Title, switch "Deň / Týždeň", date with arrows and "Dnes". Hour axis on the left, one column per day. Availability as shaded ranges; confirmed bookings as blocks with client name and start–end time, visually distinct from free availability. Button "Pridať" → "Dostupnosť" or "Rezervácia". Clicking availability opens its edit form; clicking a booking opens its details. Default view: day on mobile (< 768 px), week on wider screens, chosen by the `calendar_view` controller (§6.6). Cancelled bookings are not shown. |
 | Client list | Own clients with name, email, "Aktívny"/"Neaktívny", invitation/account state. Button "Pridať klienta". |
 | Client details | Name, email, activity, invitation state (§4.6) with expiry. Actions: "Upraviť", "Poslať pozvánku" (not sent), "Poslať pozvánku znova" (expired), "Deaktivovať"/"Aktivovať". Tabs "Naplánované", "Minulé", "Zrušené" (§7.8). |
 | Booking details | Client name, date, start–end, status. "Zrušiť rezerváciu" while start is in the future. For a cancelled booking: who cancelled, when, marker, and "Odstrániť označenie" if marked. "Späť" returns to the previous calendar date or client tab. |
-| Forms | Client create/edit; availability create; availability edit with partial removal; trainer booking (active completed clients only, date, start time; Stimulus shows the computed end). |
+| Forms | Client create/edit; availability create; availability edit with partial removal; trainer booking (active completed clients only, date, start time; the `session_end` controller shows the computed end). |
 
 **Client screens**
 
@@ -699,10 +711,12 @@ Turbo is used for navigation and for replacing the form or the available-times f
 
 | Screen | Parameters | Invalid value falls back to |
 |---|---|---|
-| Trainer calendar | `date=YYYY-MM-DD`, `view=day\|week` | today; day on mobile / week on desktop |
+| Trainer calendar | `date=YYYY-MM-DD`, `view=day\|week` | today; day (see below) |
 | Client calendar | `date=YYYY-MM-DD` | today |
 | Client details, client profile | `tab=planned\|past\|cancelled` | `planned` |
 | Booking details | `return_to` | role calendar for today |
+
+**Trainer calendar view.** The server cannot know the screen width, so a missing or invalid `view` is rendered as the day view and the page is marked as "view not chosen" (a `data-*` attribute). On such a page the `calendar_view` controller checks `window.matchMedia("(min-width: 768px)")`; on a wide screen it calls `Turbo.visit` with the same URL plus `view=week` and `action: "replace"` (no extra history entry). A valid `view` is never changed by the controller. Without JavaScript the day view stays. All calendar links (arrows, "Dnes", "Deň / Týždeň", `return_to`) always carry `view`, so the chosen view is kept.
 
 `return_to` is accepted only if it is a relative path of the actor's own area (§5.7). Links from a calendar or tab pass their current URL as `return_to`, so "Späť" restores the same date, view, or tab (SPEC 4.2, 10.2).
 
