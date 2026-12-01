@@ -368,7 +368,7 @@ ALTER TABLE availability_ranges ADD CONSTRAINT availability_ranges_no_overlap
   );
 ```
 
-A violation raises `PG::ExclusionViolation` (wrapped in `ActiveRecord::StatementInvalid`); services convert it into a `conflict` result (§6.4). Services also lock the trainer row (§7.9), so the constraint is the last line of defense, not the only one.
+A violation raises `PG::ExclusionViolation` (wrapped in `ActiveRecord::StatementInvalid`); services convert a `bookings_no_overlap` violation into a `conflict` result and an `availability_ranges_no_overlap` violation into an `invalid` result with `overlap` (§6.4, §7.5). Services also lock the trainer row (§7.9), so the constraint is the last line of defense, not the only one.
 
 ### 4.6 Derived States
 
@@ -856,7 +856,7 @@ end
 ```
 
 - One trainer's changes are serialized; different trainers never wait for each other.
-- The exclusion constraints (§4.5) remain as a final guard. `PG::ExclusionViolation` → `conflict`.
+- The exclusion constraints (§4.5) remain as a final guard. `PG::ExclusionViolation` → `conflict` for bookings, `invalid` (`overlap`) for availability ranges.
 - Read-only queries (calendars, `AvailableSlots`) take no lock; their results are rechecked on submit.
 
 ### 7.10 Email Delivery Failures
