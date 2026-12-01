@@ -140,7 +140,7 @@ app/
     users/         sessions, passwords, invitations (Devise subclasses)
     trainer/       calendars, clients, client_invitations, client_activations,
                    availability_ranges, availability_removals, bookings,
-                   late_cancellations
+                   late_cancellations, cancellations
     client/        calendars, bookings, profiles
     booking_cancellations_controller.rb
   policies/        user_policy.rb, availability_range_policy.rb, booking_policy.rb
@@ -604,6 +604,7 @@ Routes are declared with `devise_for :users, skip: [:registrations, :invitations
 | `POST /trainer/bookings` | `client_id`, `date`, `start_time` | `Bookings::Create` |
 | `GET /trainer/bookings/:id` | `return_to` | booking details (confirmed or cancelled) |
 | `DELETE /trainer/bookings/:id/late_cancellation` | — | `Bookings::RemoveLateCancellation` |
+| `GET /trainer/cancellations` | — | cancelled bookings of all own clients (§7.6), read-only |
 
 **Client area** (`/client`, role client, active and completed)
 
@@ -621,7 +622,7 @@ Routes are declared with `devise_for :users, skip: [:registrations, :invitations
 |---|---|---|
 | `PATCH /bookings/:id/cancellation` | `late_cancellation_acknowledged`, `return_to` | `Bookings::Cancel` (booking's trainer or owning client) |
 
-There is no route to edit a booking's time or client (SPEC 18.1), no public client registration, no account editing, and no separate history pages; history is a tab (§6.5).
+There is no route to edit a booking's time or client (SPEC 18.1), no public client registration, no account editing, and no other history pages: besides the trainer's cancellations overview (`GET /trainer/cancellations`), history is a tab (§6.5).
 
 ### 6.3 Services
 
@@ -674,7 +675,7 @@ Turbo is used for navigation and for replacing the form or the available-times f
 
 ### 6.5 Screens and Navigation
 
-**Main navigation:** trainer — "Kalendár", "Klienti"; client — "Kalendár", "Môj profil". Logout is in the user menu. History has no separate menu item; it is a tab.
+**Main navigation:** trainer — "Kalendár", "Klienti", "Zrušené"; client — "Kalendár", "Môj profil". Logout is in the user menu. The client's history has no separate menu item; it is a tab.
 
 **Shared screen rules**
 
@@ -691,8 +692,9 @@ Turbo is used for navigation and for replacing the form or the available-times f
 | Login (shared) | Email, password, link "Zabudnuté heslo", link "Registrovať sa ako tréner". |
 | Calendar | Title, switch "Deň / Týždeň", date with arrows and "Dnes". Hour axis on the left, one column per day. Availability as shaded ranges; confirmed bookings as blocks with client name and start–end time, visually distinct from free availability. Button "Pridať" → "Dostupnosť" or "Rezervácia". Clicking availability opens its edit form; clicking a booking opens its details. Default view: day on mobile (< 768 px), week on wider screens, chosen by the `calendar_view` controller (§6.6). Cancelled bookings are not shown. |
 | Client list | Own clients with name, email, "Aktívny"/"Neaktívny", invitation/account state. Button "Pridať klienta". |
-| Client details | Name, email, activity, invitation state (§4.6) with expiry. Actions: "Upraviť", "Poslať pozvánku" (not sent), "Poslať pozvánku znova" (expired), "Deaktivovať"/"Aktivovať". Tabs "Naplánované", "Minulé", "Zrušené" (§7.8). |
-| Booking details | Client name, date, start–end, status. "Zrušiť rezerváciu" while start is in the future. For a cancelled booking: who cancelled, when, marker, and "Odstrániť označenie" if marked. "Späť" returns to the previous calendar date or client tab. |
+| Client details | Name, email, activity, invitation state (§4.6) with expiry. Actions: "Upraviť", "Poslať pozvánku" (not sent), "Poslať pozvánku znova" (expired), "Deaktivovať"/"Aktivovať". Tabs "Naplánované", "Minulé", "Zrušené" (§7.6). |
+| Cancelled bookings | Title "Zrušené rezervácie". Cancelled bookings of all own clients (§7.6): client name, original date and start–end, who cancelled, cancellation date, marker "Neskoré zrušenie". Selecting a row opens the booking details, where the marker can be removed. Empty: "Žiadne zrušené rezervácie." |
+| Booking details | Client name, date, start–end, status. "Zrušiť rezerváciu" while start is in the future. For a cancelled booking: who cancelled, when, marker, and "Odstrániť označenie" if marked. "Späť" returns to the previous calendar date, client tab, or cancellations overview. |
 | Forms | Client create/edit; availability create; availability edit with partial removal; trainer booking (active completed clients only, date, start time; the `session_end` controller shows the computed end). |
 
 **Client screens**
@@ -718,7 +720,7 @@ Turbo is used for navigation and for replacing the form or the available-times f
 
 **Trainer calendar view.** The server cannot know the screen width, so a missing or invalid `view` is rendered as the day view and the page is marked as "view not chosen" (a `data-*` attribute). On such a page the `calendar_view` controller checks `window.matchMedia("(min-width: 768px)")`; on a wide screen it calls `Turbo.visit` with the same URL plus `view=week` and `action: "replace"` (no extra history entry). A valid `view` is never changed by the controller. Without JavaScript the day view stays. All calendar links (arrows, "Dnes", "Deň / Týždeň", `return_to`) always carry `view`, so the chosen view is kept.
 
-`return_to` is accepted only if it is a relative path of the actor's own area (§5.7). Links from a calendar or tab pass their current URL as `return_to`, so "Späť" restores the same date, view, or tab (SPEC 4.2, 10.2).
+`return_to` is accepted only if it is a relative path of the actor's own area (§5.7). Links from a calendar, tab, or the trainer's cancellations overview pass their current URL as `return_to`, so "Späť" restores the same date, view, tab, or overview (SPEC 4.2, 10.2).
 
 ### 6.7 Emails
 
@@ -841,7 +843,9 @@ No availability change cancels, moves, or edits a booking. After success the tra
 | Minulé | confirmed bookings with `ends_at <= now` | most recent first |
 | Zrušené | cancelled bookings: original date and time, who cancelled ("tréner" / "klient"), cancellation date, marker | most recently cancelled first |
 
-In-progress sessions are shown in "Naplánované" until they end, then in "Minulé" (SPEC 10.1). The trainer's tabs show bookings of one client; the client's tabs show only its own. A removed marker disappears from both views (SPEC 20.2).
+In-progress sessions are shown in "Naplánované" until they end, then in "Minulé" (SPEC 10.1). The trainer's tabs show bookings of one client; the client's tabs show only its own. A removed marker disappears from all views (SPEC 20.2).
+
+**Trainer cancellations overview** (`GET /trainer/cancellations`, SPEC 20.1): the "Zrušené" content for **all** own clients (bookings with `trainer_id = trainer.id` and `status = 'cancelled'`, loaded through `policy_scope`), with the client's name in every row, most recently cancelled first. It is read-only; marker removal stays in the booking details (§7.4).
 
 ### 7.7 Client Management
 
@@ -1013,7 +1017,7 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
 | 18.2 | 6, 7 | Create and cancel only while start is strictly in the future; exact start and later rejected; ended uncancelled booking stays "Potvrdená" and visible. |
 | 19.1 | 3 | Both roles can request; existing completed account receives the link at its current email; generic response otherwise; incomplete client receives nothing. |
 | 19.2 | 3 | Valid before 15 minutes, invalid at 15; opening or failed submit does not consume; success changes password, old one stops working, link unusable; invalid link offers a new request; deactivated client stays deactivated. |
-| 20.1 | 7, 8 | Trainer history: client name, original date, start–end, canceller, marker; kept after time is rebooked; not in calendar. |
+| 20.1 | 7, 8 | Trainer history in the cancellations overview (all own clients, no foreign ones) and in the client tab: client name, original date, start–end, canceller, marker; kept after time is rebooked; not in calendar. |
 | 20.2 | 7, 8 | Client sees only own cancelled bookings with date, time, canceller, marker; removed marker disappears; empty message. |
 
 **Constraints and technical rules**
@@ -1129,6 +1133,7 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
 - **Scope**
   - `Bookings::Cancel` and `Bookings::RemoveLateCancellation` (§7.4); cancellation with warning in booking details for both roles; marker removal for the trainer.
   - "Zrušené" tab in client details and client profile (§7.6).
+  - Trainer cancellations overview `GET /trainer/cancellations` with the "Zrušené" navigation item (§6.5, §7.6).
 - **SPEC coverage:** 6.1, 11.1, 14.1, 15.1, 15.2, 18.1, 18.2 (cancellation), 20.1, 20.2; cancellation parts of 4.2 and 10.2.
 - **Done when:** listed criteria pass; cancel-and-rebook works without losing history; forged edit requests are rejected; `bin/check` passes.
 
