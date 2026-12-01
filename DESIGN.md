@@ -983,8 +983,8 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
 | 3.1 | 5 | Required fields; past start rejected; end after start; half-hour boundaries; several ranges per day; overlap rejected, adjacency allowed; applies only to the selected date; shown in the calendar. |
 | 3.2 | 5 | Same rules as 3.1; elapsed range unchangeable and visible; in-progress range keeps its start; affected future bookings block and are listed; session in progress blocks; no booking is changed; calendar and available times update. |
 | 3.3 | 5 | Whole and partial removal; inner removal splits into two ranges; half-hour boundaries; elapsed time protected; in-progress start kept; affected bookings block and are listed; removed time no longer offered. |
-| 4.1 | 5, 8 | Own ranges and confirmed bookings (also outside availability) at correct times; client name and start–end; occupied time distinct; navigation to past and future; no cancelled or foreign bookings; Bratislava time. |
-| 4.2 | 6, 7 | Details show client, date, start–end, "Potvrdená"; cancel offered only before start; "Späť" returns to the same date. |
+| 4.1 | 5, 6, 8 | Own ranges and confirmed bookings (also outside availability) at correct times; client name and start–end; occupied time distinct; navigation to past and future; no cancelled or foreign bookings; Bratislava time. |
+| 4.2 | 6, 7, 8 | Details show client, date, start–end, "Potvrdená"; cancel offered only before start; "Späť" returns to the same date. |
 
 **Bookings and overviews**
 
@@ -992,10 +992,10 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
 |---|---|---|
 | 5.1 | 6 | Only own active, completed clients selectable; required fields; trainer may book outside availability and with < 6 h notice; past and exact-start rejected; overlap and simultaneous conflict rejected with "no longer available"; success is "Potvrdená" in both views. |
 | 6.1 | 7 | Own booking created by either role; any notice before start; status "Zrušená"; removed from calendar; no marker; history shows trainer as canceller; repeat cancel rejected. |
-| 8.1 | 5 | Only own trainer's times; only eligible times (12, 13, 14); start and end shown; exact empty-state text; Bratislava time; no other clients' data. |
+| 8.1 | 5, 8 | Only own trainer's times; only eligible times (12, 13, 14); start and end shown; exact empty-state text; Bratislava time; no other clients' data. |
 | 9.1 | 6 | Only active, completed client, only for itself; eligibility rechecked at confirmation; warning only when < 12 h; confirm or return; boundary crossed while open requires warning; no booking without required acknowledgement; simultaneous attempts: one succeeds, other sees "no longer available"; success immediately "Potvrdená", no marker. |
 | 10.1 | 6, 8 | Only own bookings, created by either role; date, start–end, "Potvrdená"; future and past tabs with correct order; empty-state messages; cancelled excluded; Bratislava time. |
-| 10.2 | 6, 7 | Own details only (foreign direct link → 404); cancel only before start; no edit; "Späť" to overview. |
+| 10.2 | 6, 7, 8 | Own details only (foreign direct link → 404); cancel only before start; no edit; "Späť" to overview. |
 | 11.1 | 7 | Own booking created by either role; before start only; warning when < 12 h, keep or confirm; recheck at confirmation; "Zrušená" with marker per 15.1; removed from calendar and overview; history shows client as canceller; repeat cancel rejected. |
 
 **Shared rules**
@@ -1004,17 +1004,17 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
 |---|---|---|
 | 12.1 | 5, 6 | Exactly 60 minutes; half-hour starts only; end computed by server; full coverage including adjacent ranges (11:30–12:30 across 08–12 and 12–15); exactly 6 h allowed, less rejected for clients; trainer exceptions; availability unchanged by bookings. |
 | 13.1 | 6 | Confirmed booking blocks its whole interval; overlap rejected for both roles; adjacent allowed; concurrency test: exactly one of two conflicting attempts succeeds. |
-| 14.1 | 7 | Cancelled booking (also with marker) does not block; rebooking only within availability and notice; cancelling an out-of-availability booking does not create client availability; record stays in history. |
+| 14.1 | 5, 7 | Cancelled booking (also with marker) does not block; rebooking only within availability and notice; cancelling an out-of-availability booking does not create client availability; record stays in history. |
 | 15.1 | 7 | Client cancel < 12 h → marker (also for trainer-created bookings); exactly 12 h and trainer cancel → no marker; marker tied to one booking; no amount or payment stored. |
 | 15.2 | 7 | Only the booking's trainer can remove; client and other trainers rejected; both views update; booking stays cancelled. |
 | 16.1 | 3–8 | With two trainers and their clients: every read and write route rejects foreign data (404/403), including direct links and forged parameters; each client has exactly one trainer. |
-| 17.1 | 3, 4 | For registration, invitation acceptance, and recovery: 11 characters rejected, compliant 12 accepted, missing uppercase / digit / special each rejected; all unmet rules shown. |
+| 17.1 | 2, 3, 4 | For registration, invitation acceptance, and recovery: 11 characters rejected, compliant 12 accepted, missing uppercase / digit / special each rejected; all unmet rules shown. |
 | 18.1 | 7 | No route or parameter changes time or client (forged `PATCH` rejected); cancel + new booking follow their own rules; original record kept. |
 | 18.2 | 6, 7 | Create and cancel only while start is strictly in the future; exact start and later rejected; ended uncancelled booking stays "Potvrdená" and visible. |
 | 19.1 | 3 | Both roles can request; existing completed account receives the link at its current email; generic response otherwise; incomplete client receives nothing. |
 | 19.2 | 3 | Valid before 15 minutes, invalid at 15; opening or failed submit does not consume; success changes password, old one stops working, link unusable; invalid link offers a new request; deactivated client stays deactivated. |
-| 20.1 | 7 | Trainer history: client name, original date, start–end, canceller, marker; kept after time is rebooked; not in calendar. |
-| 20.2 | 7 | Client sees only own cancelled bookings with date, time, canceller, marker; removed marker disappears; empty message. |
+| 20.1 | 7, 8 | Trainer history: client name, original date, start–end, canceller, marker; kept after time is rebooked; not in calendar. |
+| 20.2 | 7, 8 | Client sees only own cancelled bookings with date, time, canceller, marker; removed marker disappears; empty message. |
 
 **Constraints and technical rules**
 
@@ -1025,7 +1025,7 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
 | SPEC Mobile interface | 8 | Main journeys pass at mobile and desktop sizes. |
 | SPEC Internet connection | 9 | Offline page; no queued or automatic resubmission. |
 | SPEC Slovak language | 3–9 | No missing translations (`config.i18n.raise_on_missing_translations = true` in test); emails in Slovak. |
-| SPEC Time zone | 5–7 | Bratislava input and display; DST gap and overlap rejected; elapsed-time boundaries across a DST change. |
+| SPEC Time zone | 5–8 | Bratislava input and display; DST gap and overlap rejected; elapsed-time boundaries across a DST change. |
 | DESIGN §5.6, §5.7 | 3, 4 | Rate limits return 429 and the operation works again after the time window passes (`travel_to`); CSRF on; tokens filtered from logs; unsafe `return_to` ignored. |
 | DESIGN §5.5 | 3–7 | Forged parameters are ignored: `role`, `trainer_id`, `active`, `created_by_id`, `cancelled_by_id`, `status`, `late_cancellation`, `ends_at` sent in a request never change these values; trainer registration with `role=client` creates a trainer. |
 | SPEC Out of Scope, §1.2 | 10 | Final review of routes, schema, and screens finds no excluded feature. |
@@ -1086,7 +1086,7 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
 - **Depends on:** step 2.
 - **Scope**
   - Devise configuration (§5.1), `active_for_authentication?`, custom sessions and passwords controllers, trainer registration controller.
-  - Recovery restrictions (§5.4), Slovak Devise texts and mailer views, `letter_opener` in development, SMTP settings for production.
+  - Recovery restrictions (§5.4), Slovak Devise texts and mailer views, `letter_opener` in development, `:test` delivery in tests. Production SMTP is configured in step 10.
   - Pundit setup with `verify_authorized`, role-area checks, 403/404 handling (§5.5).
   - Rate limits for login, registration, and recovery (§5.6); security rules (§5.7).
   - Layouts with main navigation and user menu; minimal trainer and client calendar pages as login destinations.
@@ -1120,7 +1120,7 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
   - `Bookings::Create` (§7.3) with the warning flow; trainer booking form; client booking summary and confirmation; booking details for both roles (without cancellation).
   - Bookings appear in both calendars; client profile and client details get "Naplánované" and "Minulé" tabs.
   - Concurrency tests (§8.1).
-- **SPEC coverage:** 5.1, 9.1, 12.1, 13.1, 18.2 (creation), 4.2 and 10.1–10.2 (display parts).
+- **SPEC coverage:** 5.1, 9.1, 12.1, 13.1, 18.2 (creation), bookings part of 4.1, 4.2 and 10.1–10.2 (display parts).
 - **Done when:** listed criteria pass; exactly one of two simultaneous conflicting bookings succeeds; `bin/check` passes.
 
 ### Step 7 — Cancellation, Markers, and History
@@ -1153,7 +1153,7 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
 
 - **Depends on:** step 9.
 - **Scope**
-  - Production configuration without deploying: one Puma process (`WEB_CONCURRENCY` unset, threads only), `force_ssl`, Brevo SMTP settings from environment variables (§3.2), log level `info` with filtered parameters, no `letter_opener` and no development gems in production.
+  - Production configuration without deploying: one Puma process (`WEB_CONCURRENCY` unset, threads only), `force_ssl` from step 9 (checked, not added again), Brevo SMTP settings from environment variables (§3.2), log level `info` with filtered parameters, no `letter_opener` and no development gems in production.
   - README section "Production deployment" listing the requirements: PostgreSQL 17 with `btree_gist`, HTTPS, one long-running Puma process, the environment variables in §3.2, and daily database backups by the hosting provider.
   - `bin/rails demo:seed` (§3.3).
   - Complete the matrix (§8.3) with spec file references; final README.
