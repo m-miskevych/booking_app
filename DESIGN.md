@@ -103,7 +103,7 @@ Rails (single Puma process)
 | D8 | Rails `rate_limit` with an in-process memory store; production runs **one** Puma process (threads only) | Redis or Solid Cache | Counters are shared by all threads of the only process. No extra infrastructure for the MVP. Scaling to more processes requires a shared store (R10). |
 | D9 | Schema dumped to `db/structure.sql` | `db/schema.rb` | `schema.rb` cannot represent exclusion constraints and check constraints reliably. |
 | D10 | Invitation and client states are derived from timestamps, not stored as status columns | `invitation_status` column | One source of truth; no columns that can drift out of sync (§4.6). |
-| D11 | A record outside the user's scope returns **404**; an action outside the user's role returns **403** | Always 403 | 404 does not reveal that another user's record exists. |
+| D11 | A record outside the user's scope returns **404**; an action outside the user's role returns **403** | Always 403 | 404 does not reveal that another user's record exists. This applies to the record named in the URL. A record referenced by a form input (for example `client_id` in a trainer booking) is validated by the service and rejected as `invalid` (422) with the same response whether it is foreign, nonexistent, inactive, or not completed, so its existence is not revealed. |
 | D12 | The MVP is **not deployed**. For testing on phones, the local app is shared over HTTPS through a temporary Cloudflare Tunnel (§3.4). Production configuration is prepared (one Puma process, HTTPS, SMTP through Brevo). No backup setup and no error-tracking service; errors go to the Rails log. | Deploying to Render, Fly.io, or a VPS; testing phones over plain HTTP on the local network; Sentry | The MVP is evaluated with a local test (`project.md` key results). The tunnel gives HTTPS, which PWA installation requires, without hosting. A later deployment only needs a host that meets the README requirements (step 10). |
 | D13 | Simple neutral interface: Tailwind defaults with one accent color, pages for forms and details, dialogs only for confirmations | Custom visual design | Keeps the focus on booking rules; the look can change later without touching logic (§2.4). |
 
@@ -767,7 +767,7 @@ Checks run in this order, inside the transaction, after the lock. The first fail
 | # | Check | Trainer actor | Client actor | Failure |
 |---|---|---|---|---|
 | 1 | Required inputs present | `client_id`, `date`, `start_time` | `date`, `start_time` | `invalid` (missing fields) |
-| 2 | Client is the actor's own active, completed client | `client_id` belongs to an own client that is active and completed | client = actor; reloaded after the lock and must still be active and completed (a deactivation may have committed while the request waited for the lock, R2) | `invalid` (`client_not_bookable`) |
+| 2 | Client is the actor's own active, completed client | `client_id` belongs to an own client that is active and completed; foreign and nonexistent ids give the same result | client = actor; reloaded after the lock and must still be active and completed (a deactivation may have committed while the request waited for the lock, R2) | `invalid` (`client_not_bookable`) |
 | 3 | `date` and `start_time` parse (§7.1) and start is on a half hour | yes | yes | `invalid` |
 | 4 | Start strictly in the future (SPEC 18.2) | yes | yes | `invalid` (`start_in_past`) |
 | 5 | At least 6 hours notice (SPEC 12.1) | not checked | yes | `invalid` (`notice_too_short`) |
@@ -1011,7 +1011,7 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
 | 14.1 | 5, 7 | Cancelled booking (also with marker) does not block; rebooking only within availability and notice; cancelling an out-of-availability booking does not create client availability; record stays in history. |
 | 15.1 | 7 | Client cancel < 12 h → marker (also for trainer-created bookings); exactly 12 h and trainer cancel → no marker; marker tied to one booking; no amount or payment stored. |
 | 15.2 | 7 | Only the booking's trainer can remove; client and other trainers rejected; both views update; booking stays cancelled. |
-| 16.1 | 3–8 | With two trainers and their clients: every read and write route rejects foreign data (404/403), including direct links and forged parameters; each client has exactly one trainer. |
+| 16.1 | 3–8 | With two trainers and their clients: every read and write route rejects foreign data (404/403 for records in the URL, including direct links; 422 without revealing existence for forged form inputs such as `client_id`); each client has exactly one trainer. |
 | 17.1 | 2, 3, 4 | For registration, invitation acceptance, and recovery: 11 characters rejected, compliant 12 accepted, missing uppercase / digit / special each rejected; all unmet rules shown. |
 | 18.1 | 7 | No route or parameter changes time or client (forged `PATCH` rejected); cancel + new booking follow their own rules; original record kept. |
 | 18.2 | 6, 7 | Create and cancel only while start is strictly in the future; exact start and later rejected; ended uncancelled booking stays "Potvrdená" and visible. |
