@@ -751,7 +751,7 @@ Checks run in this order, inside the transaction, after the lock. The first fail
 | # | Check | Trainer actor | Client actor | Failure |
 |---|---|---|---|---|
 | 1 | Required inputs present | `client_id`, `date`, `start_time` | `date`, `start_time` | `invalid` (missing fields) |
-| 2 | Client is the actor's own active, completed client | `client_id` belongs to an own client that is active and completed | client = actor (always true for a logged-in client) | `invalid` (`client_not_bookable`) |
+| 2 | Client is the actor's own active, completed client | `client_id` belongs to an own client that is active and completed | client = actor; reloaded after the lock and must still be active and completed (a deactivation may have committed while the request waited for the lock, R2) | `invalid` (`client_not_bookable`) |
 | 3 | `date` and `start_time` parse (§7.1) and start is on a half hour | yes | yes | `invalid` |
 | 4 | Start strictly in the future (SPEC 18.2) | yes | yes | `invalid` (`start_in_past`) |
 | 5 | At least 6 hours notice (SPEC 12.1) | not checked | yes | `invalid` (`notice_too_short`) |
