@@ -755,6 +755,7 @@ Input: an active, completed client and a local date `D`. Output: start–end pai
 3. Within each merged interval, generate candidate starts every 30 minutes from the interval start, stepping in UTC; the end is `start + 60 min`. Keep a candidate only if:
    - the whole `[start, end)` lies inside the merged interval,
    - `start` is on local date `D`,
+   - the local start time of `start` is neither non-existent nor ambiguous (DST change, §7.1), so every offered time can be booked by `date` and `start_time`,
    - `start - now >= 6 hours` (this also guarantees a future start),
    - `[start, end)` does not overlap any **confirmed** booking of the trainer, including bookings outside availability.
 4. Return the remaining pairs. Nothing is stored or reserved.
@@ -1030,7 +1031,7 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
 | SPEC Mobile interface | 8 | Main journeys pass at mobile and desktop sizes. |
 | SPEC Internet connection | 9 | Offline page; no queued or automatic resubmission. |
 | SPEC Slovak language | 3–9 | No missing translations (`config.i18n.raise_on_missing_translations = true` in test); emails in Slovak. |
-| SPEC Time zone | 5–8 | Bratislava input and display; DST gap and overlap rejected; elapsed-time boundaries across a DST change. |
+| SPEC Time zone | 5–8 | Bratislava input and display; DST gap and overlap rejected; available times skip ambiguous local starts on an availability range across the autumn DST change (§7.2); elapsed-time boundaries across a DST change. |
 | DESIGN §5.6, §5.7 | 3, 4 | Rate limits return 429 and the operation works again after the time window passes (`travel_to`); CSRF on; tokens filtered from logs; unsafe `return_to` ignored. |
 | DESIGN §5.5 | 3–7 | Forged parameters are ignored: `role`, `trainer_id`, `active`, `created_by_id`, `cancelled_by_id`, `status`, `late_cancellation`, `ends_at` sent in a request never change these values; trainer registration with `role=client` creates a trainer. |
 | SPEC Out of Scope, §1.2 | 10 | Final review of routes, schema, and screens finds no excluded feature. |
