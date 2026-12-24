@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Booking app for a personal trainer and their invited clients: trainers manage clients and availability, clients book 60-minute sessions that are confirmed immediately. Ruby on Rails 8.1 + PostgreSQL 17, server-rendered HAML with Turbo and Stimulus, mobile-first, PWA.
+Booking app for a personal trainer and their invited clients: trainers manage clients and availability, clients book 60-minute sessions that are confirmed immediately. Ruby on Rails 8.1 + PostgreSQL 18, server-rendered HAML with Turbo and Stimulus, mobile-first, PWA.
 
 ## Source of Truth
 

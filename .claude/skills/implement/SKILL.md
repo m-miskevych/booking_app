@@ -42,7 +42,14 @@ Pass it ONLY:
 - the design document
 - the scope (step number, or "whole document")
 - the Implementation Report
-- the output of `git diff BASE` (plus `git status --short` for new files)
+- the output of `git diff BASE` and of `git status --short --untracked-files=all`
+- this instruction: "`git diff` does not show the content of untracked
+  files. Read every new file in the status list yourself; it is part of
+  the diff."
+- this instruction: "Nothing is pushed during a run, so CI cannot be
+  green yet. Check that the CI configuration matches the design, report
+  the CI result as 'to be checked after push', and do not return FAIL
+  only because CI has not run."
 Never pass the implementer's conversation or your own reasoning.
 Wait for its Verification Report.
 
@@ -58,7 +65,8 @@ Wait for its Verification Report.
 ## Step 4 — Hand off to the human
 Produce a pull-request description containing: a summary of the change,
 a link to the design document, the final Verification Report, and any
-deviations from the plan. Do not merge. Do not push without being asked.
+deviations from the plan. If the design requires green CI, list it as a
+check for the user to do after pushing. Do not merge. Do not push without being asked.
 
 Throughout: keep a short log of every round (who ran, what verdict,
 what was sent back). Include that log in the final output.
