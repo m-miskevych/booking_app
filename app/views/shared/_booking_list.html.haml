@@ -1,0 +1,11 @@
+-# locals: bookings, kind (:trainer or :client), return_to, empty
+- if bookings.empty?
+  %p.rounded-md.bg-gray-100.px-4.py-3.text-sm{ data: { kind: "empty" } }= empty
+- else
+  %ul.divide-y.divide-gray-200.rounded-md.border.border-gray-200.bg-white
+    - bookings.each do |booking|
+      - path = kind == :trainer ? trainer_booking_path(booking, return_to: return_to) : client_booking_path(booking, return_to: return_to)
+      %li{ data: { kind: "booking" } }
+        = link_to path, class: "flex items-center justify-between gap-2 px-4 py-3 hover:bg-gray-50" do
+          %span.font-medium= booking_summary_line(booking)
+          %span.text-sm.text-emerald-700= booking_status_label(booking)

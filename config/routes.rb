@@ -23,6 +23,7 @@ Rails.application.routes.draw do
     resources :availability_ranges, only: [ :new, :create, :edit, :update, :destroy ] do
       resources :removals, only: :create, controller: "availability_removals"
     end
+    resources :bookings, only: [ :new, :create, :show ]
     resources :clients, only: [ :index, :new, :create, :show, :edit, :update ] do
       resource :invitation, only: :create, controller: "client_invitations"
       resource :activation, only: :update, controller: "client_activations"
@@ -31,6 +32,8 @@ Rails.application.routes.draw do
 
   namespace :client do
     resource :calendar, only: :show
+    resources :bookings, only: [ :new, :create, :show ]
+    resource :profile, only: :show
   end
 
   # Logged in: role calendar; otherwise login.

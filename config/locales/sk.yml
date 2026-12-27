@@ -10,6 +10,7 @@ sk:
   nav:
     calendar: "Kalendár"
     clients: "Klienti"
+    profile: "Môj profil"
     menu: "Menu"
     sign_out: "Odhlásiť sa"
     main: "Hlavná navigácia"
@@ -24,6 +25,7 @@ sk:
     availability_created: "Dostupnosť bola uložená."
     availability_updated: "Dostupnosť bola upravená."
     availability_removed: "Dostupnosť bola odstránená."
+    booking_confirmed: "Rezervácia bola potvrdená."
   errors_pages:
     not_found:
       title: "Stránka sa nenašla"
@@ -52,6 +54,7 @@ sk:
       view_day: "Deň"
       view_week: "Týždeň"
       add_availability: "Pridať dostupnosť"
+      add_booking: "Pridať rezerváciu"
     client:
       title: "Kalendár"
       date: "Dátum"
@@ -163,6 +166,9 @@ sk:
       deactivate: "Deaktivovať"
       activate: "Aktivovať"
       affected_booking: "%{date}, %{start}–%{finish}, %{client}"
+      tabs_label: "Rezervácie klienta"
+      empty_planned: "Klient nemá žiadne naplánované rezervácie."
+      empty_past: "Klient nemá žiadne minulé rezervácie."
   invitations:
     edit:
       title: "Vytvorenie účtu"
@@ -172,7 +178,53 @@ sk:
       invalid: "Pozvánka je neplatná alebo jej platnosť vypršala. Kontaktujte svojho trénera."
       deactivated: "Váš prístup bol deaktivovaný. Kontaktujte svojho trénera."
       to_login: "Prejsť na prihlásenie"
+  bookings:
+    status:
+      confirmed: "Potvrdená"
+      cancelled: "Zrušená"
+    fields:
+      client: "Klient"
+      trainer: "Tréner"
+      date: "Dátum"
+      start_time: "Začiatok"
+      time: "Čas"
+      status: "Stav"
+    select_client: "Vyberte klienta"
+    session_end: "Koniec"
+    tabs:
+      planned: "Naplánované"
+      past: "Minulé"
+    back: "Späť"
+    new:
+      title: "Nová rezervácia"
+      submit: "Vytvoriť rezerváciu"
+      no_clients: "Nemáte žiadneho klienta, pre ktorého by bolo možné vytvoriť rezerváciu."
+    summary:
+      title: "Zhrnutie rezervácie"
+      confirm: "Potvrdiť rezerváciu"
+      late_warning: "Tréning začína o menej ako 12 hodín. Ak ho zrušíte, zrušenie bude označené ako „Neskoré zrušenie“ a môže byť spoplatnené."
+    show:
+      title: "Detail rezervácie"
+  profile:
+    title: "Môj profil"
+    name: "Meno"
+    email: "E-mail"
+    tabs_label: "Vaše rezervácie"
+    empty_planned: "Nemáte žiadne naplánované rezervácie."
+    empty_past: "Nemáte žiadne minulé rezervácie."
   errors:
+    bookings:
+      blank: "Toto pole je povinné."
+      invalid_date: "Dátum nie je platný."
+      invalid_time: "Čas nie je platný."
+      nonexistent_time: "Tento čas v daný deň neexistuje (zmena času)."
+      ambiguous_time: "Tento čas sa v daný deň vyskytuje dvakrát (zmena času)."
+      not_half_hour: "Čas musí byť na celú alebo polovicu hodiny."
+      start_in_past: "Začiatok tréningu musí byť v budúcnosti."
+      notice_too_short: "Tréning si možno rezervovať najneskôr 6 hodín pred začiatkom."
+      client_not_bookable: "Pre tohto klienta nemožno vytvoriť rezerváciu."
+      not_available: "Tento termín už nie je dostupný."
+      time_taken: "Tento termín už nie je dostupný."
     availability:
       blank: "Toto pole je povinné."
       invalid_date: "Dátum nie je platný."

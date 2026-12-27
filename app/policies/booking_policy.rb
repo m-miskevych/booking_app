@@ -1,6 +1,15 @@
-# Booking visibility (DESIGN.md 5.5). Actions on single bookings are added with the
-# booking steps; until then everything except the scope is denied.
+# Booking access (DESIGN.md 5.5). Creating is open to both roles; the service decides
+# for whom. A booking is visible to its trainer and to its client only. Cancellation
+# actions are added with step 7.
 class BookingPolicy < ApplicationPolicy
+  def create? = user&.trainer? == true || user&.client? == true
+
+  def show?
+    return false unless record.is_a?(Booking) && user
+
+    (user.trainer? && record.trainer_id == user.id) || (user.client? && record.client_id == user.id)
+  end
+
   class Scope < ApplicationPolicy::Scope
     # Trainer: bookings of the trainer. Client: own bookings.
     def resolve

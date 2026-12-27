@@ -18,6 +18,9 @@ class User < ApplicationRecord
   has_many :trainer_bookings, class_name: "Booking", foreign_key: :trainer_id, inverse_of: :trainer
   has_many :client_bookings, class_name: "Booking", foreign_key: :client_id, inverse_of: :client
 
+  # Clients that can be booked: active and completed (DESIGN.md 4.6).
+  scope :bookable, -> { where(role: "client", active: true).where.not(invitation_accepted_at: nil) }
+
   before_validation :strip_name
 
   validates :name, presence: true

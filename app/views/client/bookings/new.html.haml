@@ -1,0 +1,25 @@
+- content_for :title, t("bookings.summary.title")
+- back_path = client_calendar_path(date: TimeInput.date_or_nil(@date_value)&.iso8601 || Time.zone.today.iso8601)
+%h1.mb-4.text-2xl.font-bold= t("bookings.summary.title")
+- (booking_messages(@errors, :base) + booking_messages(@errors, :date) + booking_messages(@errors, :start_time)).each do |message|
+  %p.mb-4.rounded-md.bg-red-50.px-4.py-3.text-sm.text-red-800{ role: "alert" }= message
+- if @booking
+  %dl.mb-6.space-y-3.rounded-md.border.border-gray-200.bg-white.p-4
+    %div
+      %dt.text-sm.text-gray-600= t("bookings.fields.trainer")
+      %dd= current_user.trainer.name
+    %div
+      %dt.text-sm.text-gray-600= t("bookings.fields.date")
+      %dd= l(@booking.starts_at, format: :date_only)
+    %div
+      %dt.text-sm.text-gray-600= t("bookings.fields.time")
+      %dd= calendar_time_range(@booking.starts_at, @booking.ends_at)
+  - if @warning == :late_cancellation
+    %p.mb-4.rounded-md.bg-amber-50.px-4.py-3.text-sm.text-amber-900{ role: "alert", data: { kind: "late-warning" } }= t("bookings.summary.late_warning")
+  = form_with url: client_bookings_path, method: :post do
+    = hidden_field_tag :date, TimeInput.local_date(@booking.starts_at).iso8601
+    = hidden_field_tag :start_time, local_time_value(@booking.starts_at)
+    - if @warning == :late_cancellation
+      = hidden_field_tag :late_cancellation_acknowledged, "true"
+    = submit_tag t("bookings.summary.confirm"), class: "w-full rounded-md bg-emerald-600 px-4 py-3 text-base font-semibold text-white hover:bg-emerald-700"
+%p.mt-4.text-sm= link_to t("bookings.back"), back_path, class: "text-emerald-700 underline"

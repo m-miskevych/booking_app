@@ -1,0 +1,5 @@
+-# locals: tabs (tab key => path), current, label
+%nav.mb-4.flex.gap-2{ "aria-label": label }
+  - tabs.each do |key, path|
+    = link_to t("bookings.tabs.#{key}"), path, "aria-current": (current == key ? "page" : nil),
+      class: "rounded-md border px-3 py-2 text-sm font-medium #{current == key ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-gray-300 hover:bg-gray-100'}"

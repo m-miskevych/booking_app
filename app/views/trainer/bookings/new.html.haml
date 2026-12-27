@@ -1,0 +1,29 @@
+- content_for :title, t("bookings.new.title")
+- field_classes = "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-base shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+%h1.mb-4.text-2xl.font-bold= t("bookings.new.title")
+- booking_messages(@errors, :base).each do |message|
+  %p.mb-4.rounded-md.bg-red-50.px-4.py-3.text-sm.text-red-800{ role: "alert" }= message
+- if @clients.empty?
+  %p.mb-4.rounded-md.bg-gray-100.px-4.py-3.text-sm= t("bookings.new.no_clients")
+= form_with url: trainer_bookings_path, method: :post, html: { novalidate: true }, data: { controller: "session-end" } do
+  .mb-4
+    = label_tag "booking_client_id", t("bookings.fields.client"), class: "block text-sm font-medium text-gray-700"
+    = select_tag :client_id, options_from_collection_for_select(@clients, :id, :name, @values[:client_id]), include_blank: t("bookings.select_client"), id: "booking_client_id", required: true, class: field_classes
+    - booking_messages(@errors, :client_id).each do |message|
+      %p.mt-1.text-sm.text-red-700= message
+  .mb-4
+    = label_tag "booking_date", t("bookings.fields.date"), class: "block text-sm font-medium text-gray-700"
+    = date_field_tag :date, @values[:date], id: "booking_date", required: true, class: field_classes
+    - booking_messages(@errors, :date).each do |message|
+      %p.mt-1.text-sm.text-red-700= message
+  .mb-4
+    = label_tag "booking_start_time", t("bookings.fields.start_time"), class: "block text-sm font-medium text-gray-700"
+    = select_tag :start_time, options_for_select(half_hour_options, @values[:start_time]), include_blank: true, id: "booking_start_time", required: true,
+      data: { session_end_target: "start", action: "change->session-end#update" }, class: field_classes
+    - booking_messages(@errors, :start_time).each do |message|
+      %p.mt-1.text-sm.text-red-700= message
+    %p.mt-2.text-sm.text-gray-700
+      #{t("bookings.session_end")}:
+      %span{ data: { session_end_target: "output" } }= session_end_for(@values[:start_time])
+  = submit_tag t("bookings.new.submit"), class: "w-full rounded-md bg-emerald-600 px-4 py-3 text-base font-semibold text-white hover:bg-emerald-700"
+%p.mt-4.text-sm= link_to t("availability.back"), trainer_calendar_path(date: (TimeInput.date_or_nil(@values[:date]) || Time.zone.today).iso8601, view: "day"), class: "text-emerald-700 underline"

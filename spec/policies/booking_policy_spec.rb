@@ -13,4 +13,19 @@ RSpec.describe BookingPolicy do
     expect(described_class::Scope.new(client, Booking).resolve).to contain_exactly(own)
     expect(described_class::Scope.new(nil, Booking).resolve).to be_empty
   end
+
+  it "allows both roles to create and nobody else (the service decides for whom)" do
+    expect(described_class.new(trainer, Booking).create?).to be(true)
+    expect(described_class.new(client, Booking).create?).to be(true)
+    expect(described_class.new(nil, Booking).create?).to be(false)
+  end
+
+  it "shows a booking only to its own trainer and its own client" do
+    expect(described_class.new(trainer, own).show?).to be(true)
+    expect(described_class.new(client, own).show?).to be(true)
+    expect(described_class.new(other_client, own).show?).to be(false)
+    expect(described_class.new(foreign.trainer, own).show?).to be(false)
+    expect(described_class.new(trainer, foreign).show?).to be(false)
+    expect(described_class.new(nil, own).show?).to be(false)
+  end
 end

@@ -8,7 +8,7 @@
   removal_errors = @error_form == :removal ? @errors : nil
 %h1.mb-2.text-2xl.font-bold= t("availability.edit.title")
 %p.mb-4.text-gray-700= t("availability.edit.current", date: l(date, format: :date_only), range: calendar_time_range(@range.starts_at, @range.ends_at))
-= render "trainer/availability_ranges/errors", errors: @errors, affected_bookings: @affected_bookings
+= render "trainer/availability_ranges/errors", errors: @errors, affected_bookings: @affected_bookings, return_to: edit_trainer_availability_range_path(@range)
 - if elapsed
   %p.mb-4.rounded-md.bg-gray-100.px-4.py-3.text-sm= t("availability.edit.elapsed")
 - else
