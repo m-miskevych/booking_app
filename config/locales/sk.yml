@@ -10,6 +10,7 @@ sk:
   nav:
     calendar: "Kalendár"
     clients: "Klienti"
+    cancellations: "Zrušené"
     profile: "Môj profil"
     menu: "Menu"
     sign_out: "Odhlásiť sa"
@@ -26,6 +27,8 @@ sk:
     availability_updated: "Dostupnosť bola upravená."
     availability_removed: "Dostupnosť bola odstránená."
     booking_confirmed: "Rezervácia bola potvrdená."
+    booking_cancelled: "Rezervácia bola zrušená."
+    late_cancellation_removed: "Označenie „Neskoré zrušenie“ bolo odstránené."
   errors_pages:
     not_found:
       title: "Stránka sa nenašla"
@@ -169,6 +172,7 @@ sk:
       tabs_label: "Rezervácie klienta"
       empty_planned: "Klient nemá žiadne naplánované rezervácie."
       empty_past: "Klient nemá žiadne minulé rezervácie."
+      empty_cancelled: "Klient nemá žiadne zrušené rezervácie."
   invitations:
     edit:
       title: "Vytvorenie účtu"
@@ -189,11 +193,26 @@ sk:
       start_time: "Začiatok"
       time: "Čas"
       status: "Stav"
+      cancelled_by: "Zrušil"
+      cancelled_at: "Zrušené"
+      marker: "Označenie"
     select_client: "Vyberte klienta"
     session_end: "Koniec"
     tabs:
       planned: "Naplánované"
       past: "Minulé"
+      cancelled: "Zrušené"
+    cancelled_by:
+      trainer: "tréner"
+      client: "klient"
+    cancelled_by_line: "Zrušil: %{by}, %{at}"
+    late_marker: "Neskoré zrušenie"
+    remove_marker: "Odstrániť označenie"
+    cancel:
+      submit: "Zrušiť rezerváciu"
+      confirm_message: "Naozaj chcete zrušiť túto rezerváciu?"
+      confirm_late: "Potvrdiť zrušenie"
+      late_warning: "Do začiatku tréningu zostáva menej ako 12 hodín. Zrušenie bude označené ako „Neskoré zrušenie“ a môže byť spoplatnené."
     back: "Späť"
     new:
       title: "Nová rezervácia"
@@ -212,8 +231,16 @@ sk:
     tabs_label: "Vaše rezervácie"
     empty_planned: "Nemáte žiadne naplánované rezervácie."
     empty_past: "Nemáte žiadne minulé rezervácie."
+    empty_cancelled: "Nemáte žiadne zrušené rezervácie."
+  cancellations:
+    title: "Zrušené rezervácie"
+    empty: "Žiadne zrušené rezervácie."
   errors:
     bookings:
+      already_cancelled: "Rezervácia je už zrušená."
+      not_participant: "Túto rezerváciu nemožno zrušiť."
+      not_booking_trainer: "Označenie môže odstrániť iba tréner tejto rezervácie."
+      not_late_cancellation: "Rezervácia nemá označenie „Neskoré zrušenie“."
       blank: "Toto pole je povinné."
       invalid_date: "Dátum nie je platný."
       invalid_time: "Čas nie je platný."

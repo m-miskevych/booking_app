@@ -278,7 +278,7 @@ RSpec.describe "Bookings", type: :request do
 
       expect(response.body).to include("Anna Nováková", "7. 1. 2030", "10:00–11:00", "Potvrdená")
       expect(response.body).to include(%(href="#{CGI.escapeHTML(back)}"))
-      expect(response.body).not_to include("Zrušiť rezerváciu")
+      expect(response.body).to include("Zrušiť rezerváciu")
     end
 
     it "shows the client its own booking and no edit option" do
@@ -286,7 +286,7 @@ RSpec.describe "Bookings", type: :request do
       get client_booking_path(booking, return_to: client_profile_path(tab: "past"))
 
       expect(response.body).to include(trainer.name, "7. 1. 2030", "10:00–11:00", "Potvrdená", %(href="#{client_profile_path(tab: 'past')}"))
-      expect(response.body).not_to include("Zrušiť rezerváciu", "Upraviť")
+      expect(response.body).not_to include("Upraviť")
     end
 
     it "accepts only internal paths of the own area as return_to (§5.7)" do
@@ -322,7 +322,7 @@ RSpec.describe "Bookings", type: :request do
       get client_profile_path
 
       expect(response.body).to include("Môj profil", client.email, "Naplánované", "Minulé")
-      expect(response.body).not_to include("Zrušené")
+      expect(response.body).not_to include("Zrušil:")
       positions = order_in_body("7. 1. 2030, 09:00", "7. 1. 2030, 12:00")
       expect(positions).to eq(positions.sort)
       expect(response.body).not_to include("8. 1. 2030", "13:00–14:00", "30. 12. 2029")

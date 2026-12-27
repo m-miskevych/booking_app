@@ -1,0 +1,3 @@
+- content_for :title, t("cancellations.title")
+%h1.mb-4.text-2xl.font-bold= t("cancellations.title")
+= render "shared/booking_list", bookings: @bookings, kind: :trainer, return_to: trainer_cancellations_path, empty: t("cancellations.empty"), show_client: true

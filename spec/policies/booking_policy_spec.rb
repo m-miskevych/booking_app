@@ -29,3 +29,27 @@ RSpec.describe BookingPolicy do
     expect(described_class.new(nil, own).show?).to be(false)
   end
 end
+
+RSpec.describe BookingPolicy, "cancellation" do
+  let(:trainer) { create(:trainer) }
+  let(:client) { create(:completed_client, trainer: trainer) }
+  let(:booking) { create(:late_cancelled_booking, trainer: trainer, client: client) }
+
+  it "lets the booking's trainer and client cancel, and nobody else" do
+    expect(described_class.new(trainer, booking).cancel?).to be(true)
+    expect(described_class.new(client, booking).cancel?).to be(true)
+    expect(described_class.new(create(:trainer), booking).cancel?).to be(false)
+    expect(described_class.new(create(:completed_client, trainer: trainer), booking).cancel?).to be(false)
+  end
+
+  it "lets only the booking's trainer remove the marker (SPEC 15.2)" do
+    expect(described_class.new(trainer, booking).remove_late_cancellation?).to be(true)
+    expect(described_class.new(client, booking).remove_late_cancellation?).to be(false)
+    expect(described_class.new(create(:trainer), booking).remove_late_cancellation?).to be(false)
+  end
+
+  it "limits the cancellations overview to trainers" do
+    expect(described_class.new(trainer, Booking).index?).to be(true)
+    expect(described_class.new(client, Booking).index?).to be(false)
+  end
+end
