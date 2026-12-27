@@ -6,3 +6,24 @@ sk:
     home:
       smoke_waiting: "Načítava sa…"
       smoke_ready: "Aplikácia je pripravená."
+  errors:
+    messages:
+      blank: "nesmie byť prázdne"
+      present: "musí byť prázdne"
+      taken: "sa už používa"
+      invalid: "nie je platné"
+      inclusion: "nie je v zozname povolených hodnôt"
+      confirmation: "sa nezhoduje"
+      must_be_after_start: "musí byť neskôr ako začiatok"
+      required: "musí existovať"
+  activerecord:
+    errors:
+      models:
+        user:
+          attributes:
+            password:
+              too_short: "Heslo musí mať aspoň 12 znakov."
+              too_long: "Heslo môže mať najviac 128 znakov."
+              missing_uppercase: "Heslo musí obsahovať aspoň jedno veľké písmeno."
+              missing_digit: "Heslo musí obsahovať aspoň jednu číslicu."
+              missing_special: "Heslo musí obsahovať aspoň jeden špeciálny znak."

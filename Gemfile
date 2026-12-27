@@ -66,3 +66,7 @@ group :development do
   # Starts web and CSS processes through bin/dev
   gem "foreman", require: false
 end
+
+gem "devise", "~> 5.0"
+
+gem "devise_invitable", "~> 2.0"

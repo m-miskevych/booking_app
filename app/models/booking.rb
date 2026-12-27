@@ -1,0 +1,34 @@
+# A 60-minute session (DESIGN.md §4.4). Only confirmed bookings block time.
+class Booking < ApplicationRecord
+  STATUSES = %w[confirmed cancelled].freeze
+  DURATION = 60.minutes
+
+  belongs_to :trainer, class_name: "User", inverse_of: :trainer_bookings
+  belongs_to :client, class_name: "User", inverse_of: :client_bookings
+  belongs_to :created_by, class_name: "User"
+  belongs_to :cancelled_by, class_name: "User", optional: true
+
+  scope :confirmed, -> { where(status: "confirmed") }
+  scope :cancelled, -> { where(status: "cancelled") }
+
+  before_validation :set_ends_at
+
+  validates :starts_at, :ends_at, presence: true
+  validates :status, inclusion: { in: STATUSES }
+  validate :participants_have_roles
+
+  def confirmed? = status == "confirmed"
+  def cancelled? = status == "cancelled"
+
+  private
+
+  # The end is always computed, never taken from input (§5.5).
+  def set_ends_at
+    self.ends_at = starts_at + DURATION if starts_at.present?
+  end
+
+  def participants_have_roles
+    errors.add(:trainer, :invalid) if trainer && !trainer.trainer?
+    errors.add(:client, :invalid) if client && !client.client?
+  end
+end
