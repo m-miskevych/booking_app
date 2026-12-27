@@ -1,0 +1,21 @@
+-# haml-lint:disable InlineStyles
+.relative.border-l.border-gray-200{ style: "height: 72rem;" }
+  - 24.times do |hour|
+    .absolute.inset-x-0.border-t.border-gray-100{ style: "top: #{(hour * 100.0 / 24).round(3)}%;" }
+  - ranges.each do |range|
+    - segment = calendar_segment(range.starts_at, range.ends_at, date)
+    - next unless segment
+    :ruby
+      elapsed = range.ends_at <= now
+      classes = elapsed ? "border-gray-300 bg-gray-100 text-gray-500" : "border-emerald-300 bg-emerald-100 text-emerald-900"
+      label = calendar_time_range(range.starts_at, range.ends_at)
+    - if elapsed
+      .absolute.inset-x-0.overflow-hidden.border.px-1.text-xs{ class: classes, style: calendar_segment_style(segment), data: { kind: "availability", state: "elapsed" } }= label
+    - else
+      = link_to label, edit_trainer_availability_range_path(range), class: "absolute inset-x-0 overflow-hidden border px-1 text-xs #{classes}", style: calendar_segment_style(segment), data: { kind: "availability", state: "open" }
+  - bookings.each do |booking|
+    - segment = calendar_segment(booking.starts_at, booking.ends_at, date)
+    - next unless segment
+    .absolute.inset-x-1.z-10.overflow-hidden.rounded.bg-emerald-700.px-1.text-xs.text-white{ style: calendar_segment_style(segment), data: { kind: "booking" } }
+      %p.font-semibold= booking.client.name
+      %p= calendar_time_range(booking.starts_at, booking.ends_at)

@@ -1158,6 +1158,7 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
   - Bookings appear in both calendars; client profile and client details get "Naplánované" and "Minulé" tabs.
   - Concurrency tests (§8.1).
   - In the "deactivation blocked" message on client details (step 4), each affected booking links to its booking details (§6.4).
+  - In the "blocked" message for an availability change or removal (step 5), each affected booking also links to its booking details (§6.4).
 - **SPEC coverage:** 5.1, 9.1, 12.1, 13.1, 18.2 (creation), bookings part of 4.1, 4.2 and 10.1–10.2 (display parts), booking parts of 6A.1 and 6A.2.
 - **Done when:** listed criteria pass; exactly one of two simultaneous conflicting bookings succeeds; `bin/check` passes.
 

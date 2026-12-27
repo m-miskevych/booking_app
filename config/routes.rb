@@ -20,6 +20,9 @@ Rails.application.routes.draw do
 
   namespace :trainer do
     resource :calendar, only: :show
+    resources :availability_ranges, only: [ :new, :create, :edit, :update, :destroy ] do
+      resources :removals, only: :create, controller: "availability_removals"
+    end
     resources :clients, only: [ :index, :new, :create, :show, :edit, :update ] do
       resource :invitation, only: :create, controller: "client_invitations"
       resource :activation, only: :update, controller: "client_activations"

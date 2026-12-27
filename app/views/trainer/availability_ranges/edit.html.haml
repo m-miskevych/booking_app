@@ -1,0 +1,31 @@
+:ruby
+  content_for :title, t("availability.edit.title")
+  date = TimeInput.local_date(@range.starts_at)
+  in_progress = @range.starts_at <= Time.current && Time.current < @range.ends_at
+  elapsed = @range.ends_at <= Time.current
+  update_values = @values.presence || {}
+  update_errors = @error_form == :update ? @errors : nil
+  removal_errors = @error_form == :removal ? @errors : nil
+%h1.mb-2.text-2xl.font-bold= t("availability.edit.title")
+%p.mb-4.text-gray-700= t("availability.edit.current", date: l(date, format: :date_only), range: calendar_time_range(@range.starts_at, @range.ends_at))
+= render "trainer/availability_ranges/errors", errors: @errors, affected_bookings: @affected_bookings
+- if elapsed
+  %p.mb-4.rounded-md.bg-gray-100.px-4.py-3.text-sm= t("availability.edit.elapsed")
+- else
+  %section.mb-8
+    %h2.mb-2.text-lg.font-semibold= t("availability.edit.change")
+    - if in_progress
+      %p.mb-2.text-sm.text-gray-600= t("availability.edit.in_progress")
+    = form_with url: trainer_availability_range_path(@range), method: :patch, html: { novalidate: true } do
+      = render "trainer/availability_ranges/time_select", name: "start_time", label: t("availability.fields.start_time"), selected: update_values[:start_time] || local_time_value(@range.starts_at), messages: availability_messages(update_errors, :start_time), locked: in_progress
+      = render "trainer/availability_ranges/time_select", name: "end_time", label: t("availability.fields.end_time"), selected: update_values[:end_time] || local_time_value(@range.ends_at), messages: availability_messages(update_errors, :end_time)
+      = submit_tag t("availability.edit.submit"), class: "w-full rounded-md bg-emerald-600 px-4 py-3 text-base font-semibold text-white hover:bg-emerald-700"
+  %section.mb-8
+    %h2.mb-2.text-lg.font-semibold= t("availability.edit.remove_part")
+    = form_with url: trainer_availability_range_removals_path(@range), method: :post, html: { novalidate: true } do
+      = render "trainer/availability_ranges/time_select", name: "start_time", label: t("availability.fields.removal_start"), selected: @removal_values && @removal_values[:start_time], messages: availability_messages(removal_errors, :start_time), prefix: "removal"
+      = render "trainer/availability_ranges/time_select", name: "end_time", label: t("availability.fields.removal_end"), selected: @removal_values && @removal_values[:end_time], messages: availability_messages(removal_errors, :end_time), prefix: "removal"
+      = submit_tag t("availability.edit.remove_part_submit"), class: "rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold hover:bg-gray-100"
+  - unless in_progress
+    = button_to t("availability.edit.remove_whole"), trainer_availability_range_path(@range), method: :delete, class: "rounded-md border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"
+%p.mt-6.text-sm= link_to t("availability.back"), trainer_calendar_path(date: date.iso8601), class: "text-emerald-700 underline"

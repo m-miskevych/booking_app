@@ -1,0 +1,9 @@
+-# locals: errors (operation errors under :base), affected_bookings
+- messages = availability_messages(errors, :base)
+- if messages.any?
+  - messages.each do |message|
+    %p.mb-4.rounded-md.bg-red-50.px-4.py-3.text-sm.text-red-800{ role: "alert" }= message
+- if affected_bookings.present?
+  %ul.mb-4.list-disc.pl-6.text-sm
+    - affected_bookings.each do |booking|
+      %li= t("availability.affected_booking", date: l(booking.starts_at, format: :date_only), start: l(booking.starts_at, format: :time_only), finish: l(booking.ends_at, format: :time_only), client: booking.client.name)
