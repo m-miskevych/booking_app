@@ -1,0 +1,9 @@
+sk:
+  devise:
+    invitations:
+      invitation_token_invalid: "Pozvánka je neplatná alebo jej platnosť vypršala. Kontaktujte svojho trénera."
+      updated: "Účet bol vytvorený."
+      updated_not_active: "Účet bol vytvorený."
+    mailer:
+      invitation_instructions:
+        subject: "Pozvánka do aplikácie Rezervácie tréningov"

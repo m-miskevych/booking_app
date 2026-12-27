@@ -1,0 +1,14 @@
+- content_for :title, t("invitations.edit.title")
+%h1.mb-6.text-2xl.font-bold.text-emerald-600= t("app.name")
+%h2.mb-4.text-xl.font-semibold= t("invitations.edit.title")
+= form_for resource, as: :user, url: user_invitation_path, html: { method: :put } do |f|
+  = hidden_field_tag "user[invitation_token]", @invitation_token, id: nil, autocomplete: "off"
+  .mb-4
+    %p.block.text-sm.font-medium.text-gray-700= resource.class.human_attribute_name(:name)
+    %p.mt-1.rounded-md.border.border-gray-200.bg-gray-100.px-3.py-2= resource.name
+  .mb-4
+    %p.block.text-sm.font-medium.text-gray-700= resource.class.human_attribute_name(:email)
+    %p.mt-1.rounded-md.border.border-gray-200.bg-gray-100.px-3.py-2= resource.email
+  = render "shared/password_field", form: f, attribute: :password, hints: true
+  = render "shared/password_field", form: f, attribute: :password_confirmation
+  = f.submit t("invitations.edit.submit"), class: "w-full rounded-md bg-emerald-600 px-4 py-3 text-base font-semibold text-white hover:bg-emerald-700"

@@ -9,4 +9,14 @@ module ApplicationHelper
   def field_errors(record, attribute)
     record.errors[attribute]
   end
+
+  # Slovak label of the derived invitation state (DESIGN.md 4.6).
+  def invitation_state_label(client)
+    state = client.invitation_state
+    if state == :valid
+      t("invitation_states.valid", until: l(client.invitation_expires_at, format: :local))
+    else
+      t("invitation_states.#{state}")
+    end
+  end
 end

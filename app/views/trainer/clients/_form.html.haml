@@ -1,0 +1,5 @@
+-# locals: client, url, submit
+= form_for client, as: :user, url: url, html: { novalidate: true } do |f|
+  = render "shared/text_field", form: f, attribute: :name, autocomplete: "off"
+  = render "shared/text_field", form: f, attribute: :email, type: :email, autocomplete: "off"
+  = f.submit submit, class: "w-full rounded-md bg-emerald-600 px-4 py-3 text-base font-semibold text-white hover:bg-emerald-700"

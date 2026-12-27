@@ -5,16 +5,25 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
-  # Registration is not a Devise module; invitation routes are added in step 4
-  # (DESIGN.md 6.2): Devise Invitable's create/new/destroy routes are never exposed.
+  # Registration is not a Devise module. Devise Invitable's new/create/destroy
+  # routes are never exposed; only the two acceptance routes exist (DESIGN.md 6.2).
   devise_for :users,
     skip: [ :registrations, :invitations ],
     controllers: { sessions: "users/sessions", passwords: "users/passwords" }
+
+  devise_scope :user do
+    get "users/invitation/accept", to: "users/invitations#edit", as: :accept_user_invitation
+    put "users/invitation", to: "users/invitations#update", as: :user_invitation
+  end
 
   resources :trainers, only: [ :new, :create ], controller: "trainer_registrations"
 
   namespace :trainer do
     resource :calendar, only: :show
+    resources :clients, only: [ :index, :new, :create, :show, :edit, :update ] do
+      resource :invitation, only: :create, controller: "client_invitations"
+      resource :activation, only: :update, controller: "client_activations"
+    end
   end
 
   namespace :client do

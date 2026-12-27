@@ -1,0 +1,5 @@
+- content_for :title, t("invitations.unusable.title")
+%h1.mb-6.text-2xl.font-bold.text-emerald-600= t("app.name")
+%h2.mb-2.text-xl.font-semibold= t("invitations.unusable.title")
+%p.mb-4{ role: "alert" }= @deactivated ? t("invitations.unusable.deactivated") : t("invitations.unusable.invalid")
+= link_to t("invitations.unusable.to_login"), new_user_session_path, class: "font-medium text-emerald-700 underline"

@@ -6,7 +6,8 @@ class User < ApplicationRecord
   ROLES = %w[trainer client].freeze
   INVITATION_VALIDITY = 3.days
   EMAIL_DELIVERY_ERRORS = [
-    Net::SMTPError, IOError, SystemCallError, Timeout::Error, SocketError
+    Net::SMTPError, IOError, SystemCallError, Timeout::Error, SocketError,
+    OpenSSL::SSL::SSLError
   ].freeze
 
   devise :database_authenticatable, :recoverable, :validatable, :invitable
