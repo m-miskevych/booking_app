@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Full verification for agents and CI (DESIGN.md 8.2). Stops at the first failure.
+# Full verification for the developer and agents (DESIGN.md 8.2). Stops at the first failure.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

@@ -1,0 +1,11 @@
+name: Ruby setup
+description: Install Ruby from .ruby-version and cached gems. Run actions/checkout first.
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: .ruby-version
+        bundler-cache: true

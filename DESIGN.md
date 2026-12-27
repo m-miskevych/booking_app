@@ -127,11 +127,12 @@ Rails (single Puma process)
 ### 3.1 Directory Structure
 
 ```text
-.github/workflows/ci.yml
+.github/workflows/ci.yml          # CI checks, kept in sync with bin/check (§8.2)
+.github/actions/ruby-setup/       # shared Ruby setup for CI jobs
 bin/
   setup            # prepare the project (§3.3)
   dev              # start development processes
-  check            # full verification for agents and CI (§8.2)
+  check            # full verification for the developer and agents (§8.2)
 app/
   models/          user.rb, availability_range.rb, booking.rb
   controllers/
@@ -937,7 +938,7 @@ The interface shows "Pozvánka odoslaná" only after the SMTP server accepted th
 
 ### 8.2 Commands and CI
 
-`bin/check` is the single verification command for the implementer, the verifier, and CI. It stops at the first failure with a non-zero exit code:
+`bin/check` is the single full verification command for the developer, the implementer, and the verifier. CI runs the same checks as separate jobs (below). It stops at the first failure with a non-zero exit code:
 
 ```bash
 #!/usr/bin/env bash
@@ -960,7 +961,21 @@ bin/rails assets:clobber
 - If Brakeman or `bundler-audit` reports a new vulnerability without any code change (a new advisory for Ruby, Rails, or a gem), the agent reports it in its report, and the upgrade to the fixed version goes into a separate commit.
 - During a single step, the subset `bundle exec rspec spec/<folder>` may be used while working, but the step is handed off only after a full `bin/check`.
 
-**CI** (`.github/workflows/ci.yml`): on every pull request and push to `main`, an Ubuntu runner with a `postgres:18` service, Ruby from `.ruby-version` with cached gems, and Chrome runs `bin/check`. System-test screenshots are uploaded on failure. No production credentials are used.
+**CI** (`.github/workflows/ci.yml`) runs on every pull request and push to `main`. It does not call `bin/check`; it runs the same checks as five parallel jobs on Ubuntu runners, each reported as its own check:
+
+| Job | Runs |
+|---|---|
+| Brakeman | `bundle exec brakeman --no-pager --quiet` |
+| Bundler Audit | `bundle exec bundler-audit check --update` |
+| Lint | `bundle exec rubocop`, then `bundle exec haml-lint app/views` (HAML-Lint also runs when RuboCop fails) |
+| RSpec | `db:prepare`, `tailwindcss:build`, `zeitwerk:check`, `bundle exec rspec` excluding `spec/system` |
+| Capybara | `db:prepare`, `tailwindcss:build`, Chrome, `bundle exec rspec spec/system`; screenshots from `tmp/screenshots` are uploaded on failure |
+
+- Every job checks out the code and then uses `.github/actions/ruby-setup` (Ruby from `.ruby-version`, cached gems).
+- Only RSpec and Capybara get a `postgres:18` service and the `DB_*` variables.
+- A newer run on the same pull request cancels the older one; every job has `timeout-minutes`; the workflow has `permissions: contents: read`. No production credentials are used.
+- The production build (`assets:precompile`) runs only in `bin/check`; it is intentionally not part of CI.
+- When a check is added to or changed in `bin/check`, the same change is made in `ci.yml`, and vice versa. RSpec and Capybara together must run the same number of examples as `bundle exec rspec`.
 
 ### 8.3 Acceptance Criteria Verification Matrix
 
@@ -1168,7 +1183,7 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
   - `bin/rails demo:seed` (§3.3).
   - Complete the matrix (§8.3) with spec file references; final README.
   - Final out-of-scope review (§1.2).
-- **Done when:** every SPEC criterion has a passing test or a recorded manual check; setup from a clean checkout works by following the README; the production build in `bin/check` passes with no development-only configuration loaded; `bin/check` passes locally and in CI. The app is not deployed; push and merge happen only on explicit request.
+- **Done when:** every SPEC criterion has a passing test or a recorded manual check; setup from a clean checkout works by following the README; the production build in `bin/check` passes with no development-only configuration loaded; `bin/check` passes locally and all CI jobs are green. The app is not deployed; push and merge happen only on explicit request.
 
 ---
 
@@ -1189,7 +1204,7 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
 | R9 | Service worker caches personal data | Static-only cache, network-first navigation (§7.11) |
 | R10 | Production is scaled to more processes and rate limits stop being shared | Single-process rule (D8); scaling requires a shared store first |
 | R11 | A later deployment uses hosting without `btree_gist` or HTTPS | Requirements listed in README (step 10, D12) |
-| R12 | Tests pass only locally | Same `bin/check` in CI; real PostgreSQL and browser; independent verifier (§8.2) |
+| R12 | Tests pass only locally | CI runs the same checks as `bin/check` (except the production build) in separate jobs, kept in sync; real PostgreSQL and browser; independent verifier (§8.2) |
 | R13 | Devise Invitable version generates different columns | Generated columns used and recorded as deviation (§4.2) |
 | R14 | Someone repeatedly submits wrong passwords for another user's email and triggers the per-email login limit (§5.6), so the real user cannot log in for a while | Accepted for the MVP: the window is only 3 minutes and access returns automatically; the per-email limit protects against password guessing. A later deployment may reconsider it (for example a limit per email and IP) |
 
