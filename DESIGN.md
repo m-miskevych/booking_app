@@ -65,7 +65,7 @@ The goal is a mobile-first web application in which a personal trainer manages c
 | Security checks | `brakeman`, `bundler-audit` | §8.2 |
 | CI | GitHub Actions | §8.2 |
 
-**Exact versions** are chosen by the implementer in step 1: the Ruby 4.0.x already installed on the owner's machine (4.0.3), the latest stable Rails 8.1.x patch release, and compatible gem versions. If a required gem does not work with Ruby 4.0, the implementer reports it under "Open questions" and does not change the Ruby version. They are locked in `.ruby-version` and `Gemfile.lock` and listed in the Implementation Report.
+**Exact versions** are chosen by the implementer in step 1: Ruby 4.0.10 or a later 4.0.x patch release (4.0.3, the version first installed on the owner's machine, fails `bin/check` because Brakeman reports a critical remote code execution vulnerability in it), the latest stable Rails 8.1.x patch release, and compatible gem versions. If a required gem does not work with Ruby 4.0, the implementer reports it under "Open questions" and does not change the Ruby version. They are locked in `.ruby-version` and `Gemfile.lock` and listed in the Implementation Report.
 
 Gems not listed here are added only if a step requires them, and every addition is recorded in the Implementation Report.
 
@@ -957,6 +957,7 @@ bin/rails assets:clobber
 - The second-to-last line is the required **build**. The last line removes the generated assets so they do not hide later CSS changes in development.
 - `bin/check` never auto-corrects files, skips tests, creates demo data, or sends email.
 - `bundler-audit check --update` needs network access. If it cannot run, the report states "not run: no network", which is **not** a pass.
+- If Brakeman or `bundler-audit` reports a new vulnerability without any code change (a new advisory for Ruby, Rails, or a gem), the agent reports it in its report, and the upgrade to the fixed version goes into a separate commit.
 - During a single step, the subset `bundle exec rspec spec/<folder>` may be used while working, but the step is handed off only after a full `bin/check`.
 
 **CI** (`.github/workflows/ci.yml`): on every pull request and push to `main`, an Ubuntu runner with a `postgres:18` service, Ruby from `.ruby-version` with cached gems, and Chrome runs `bin/check`. System-test screenshots are uploaded on failure. No production credentials are used.
