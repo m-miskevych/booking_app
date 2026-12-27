@@ -481,8 +481,8 @@ All unmet rules are reported at once (SPEC 17.1). The four minimum rules (length
 - The email link points to `GET /users/invitation/accept?invitation_token=…`.
 - Acceptance (`Invitations::Accept`) requires: valid token, state "Valid" by §4.6, active client, strong password. On success it sets the password and `invitation_accepted_at` and clears the token; `Users::InvitationsController` then signs the client in (services have no access to the session, §6.3). The same record is completed; no new user is created.
 - Opening the link or failing validation does **not** consume the token.
-- A deactivated client opening a valid link sees the deactivation message (§2.4) and no form.
-- An invalid, expired, or used token shows "Pozvánka je neplatná alebo jej platnosť vypršala. Kontaktujte svojho trénera." and no form.
+- A deactivated client opening a valid link sees the deactivation message (§2.4) and no form; the response status is `422`.
+- An invalid, expired, or used token shows "Pozvánka je neplatná alebo jej platnosť vypršala. Kontaktujte svojho trénera." and no form; the response status is `422`. This also applies to a deactivated client whose link is expired: they see this invalid-invitation message, not the deactivation message.
 - The Devise Invitable routes for creating invitations (`new`, `create`) and for removing them (`destroy`) are **not** exposed.
 
 ### 5.4 Password Recovery
@@ -533,7 +533,7 @@ Implemented with Rails `rate_limit` and a single `ActiveSupport::Cache::MemorySt
 | `POST /users/password` | 5 per hour per IP; 3 per hour per submitted email |
 | `PUT /users/password` | 10 per 3 minutes per IP |
 | `PUT /users/invitation` | 10 per 3 minutes per IP |
-| `POST /trainer/clients/:id/invitation` | 5 per hour per client |
+| `POST /trainer/clients/:id/invitation` | 5 per hour per trainer + client pair (the key includes `current_user.id`), so requests from another trainer never use up the limit of the client's own trainer |
 
 When exceeded: status `429` and the page shows "Príliš veľa pokusov. Skúste to znova o niekoľko minút." Rate limits never replace token validity or authorization checks.
 
@@ -598,7 +598,7 @@ Routes are declared with `devise_for :users, skip: [:registrations, :invitations
 | `GET /trainer/clients/:id/edit` | — | form |
 | `PATCH /trainer/clients/:id` | `name`, `email` | `Clients::Update` |
 | `POST /trainer/clients/:id/invitation` | — | `Invitations::Send` |
-| `PATCH /trainer/clients/:id/activation` | `active` (`"true"` / `"false"` only) | `Clients::ChangeActivation` |
+| `PATCH /trainer/clients/:id/activation` | `active` (`"true"` / `"false"` only; any other value returns `400`) | `Clients::ChangeActivation` |
 | `GET /trainer/availability_ranges/new` | `date` (optional) | form |
 | `POST /trainer/availability_ranges` | `date`, `start_time`, `end_time` | `Availability::Create` |
 | `GET /trainer/availability_ranges/:id/edit` | — | edit and partial-removal form |
@@ -902,7 +902,7 @@ end
 
 ### 7.10 Email Delivery Failures
 
-Emails are sent inside the request (D4). If SMTP raises an error:
+Emails are sent inside the request (D4). Email delivery errors are `Net::SMTPError`, `IOError`, `SystemCallError`, `Timeout::Error`, `SocketError`, and `OpenSSL::SSL::SSLError` (a TLS failure during STARTTLS), kept in `User::EMAIL_DELIVERY_ERRORS`. If one of them is raised:
 
 - `Invitations::Send` rolls back and returns `invalid` with `email_delivery_failed` → message "Pozvánku sa nepodarilo odoslať. Skúste to znova neskôr." The invitation state is unchanged.
 - Password recovery still shows the generic confirmation (paranoid mode) and logs the error without the token.
@@ -1157,6 +1157,7 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
   - `Bookings::Create` (§7.3) with the warning flow; trainer booking form; client booking summary and confirmation; booking details for both roles (without cancellation).
   - Bookings appear in both calendars; client profile and client details get "Naplánované" and "Minulé" tabs.
   - Concurrency tests (§8.1).
+  - In the "deactivation blocked" message on client details (step 4), each affected booking links to its booking details (§6.4).
 - **SPEC coverage:** 5.1, 9.1, 12.1, 13.1, 18.2 (creation), bookings part of 4.1, 4.2 and 10.1–10.2 (display parts), booking parts of 6A.1 and 6A.2.
 - **Done when:** listed criteria pass; exactly one of two simultaneous conflicting bookings succeeds; `bin/check` passes.
 
