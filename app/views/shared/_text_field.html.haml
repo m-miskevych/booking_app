@@ -1,0 +1,15 @@
+-# locals: form, attribute, type (default text), autocomplete
+:ruby
+  record = form.object
+  errors = field_errors(record, attribute)
+  type = local_assigns.fetch(:type, :text)
+  id = "#{form.object_name}_#{attribute}"
+.mb-4
+  = form.label attribute, record.class.human_attribute_name(attribute), class: "block text-sm font-medium text-gray-700"
+  = form.text_field attribute, type: type, autocomplete: local_assigns[:autocomplete], required: true,
+    "aria-describedby": (errors.any? ? "#{id}_errors" : nil), "aria-invalid": (errors.any? ? "true" : nil),
+    class: "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-base shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+  - if errors.any?
+    %ul.mt-1.text-sm.text-red-700{ id: "#{id}_errors" }
+      - errors.each do |message|
+        %li= message

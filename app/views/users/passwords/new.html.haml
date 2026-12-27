@@ -1,0 +1,9 @@
+- content_for :title, t("passwords.new.title")
+%h1.mb-6.text-2xl.font-bold.text-emerald-600= t("app.name")
+%h2.mb-2.text-xl.font-semibold= t("passwords.new.title")
+%p.mb-4.text-sm.text-gray-600= t("passwords.new.intro")
+= form_for resource, as: resource_name, url: password_path(resource_name), html: { method: :post } do |f|
+  = render "shared/text_field", form: f, attribute: :email, type: :email, autocomplete: "email"
+  = f.submit t("passwords.new.submit"), class: "w-full rounded-md bg-emerald-600 px-4 py-3 text-base font-semibold text-white hover:bg-emerald-700"
+%p.mt-6.text-sm
+  = link_to t("passwords.new.back_to_login"), new_user_session_path, class: "text-emerald-700 underline"

@@ -1,0 +1,11 @@
+- content_for :title, t("sessions.new.title")
+%h1.mb-6.text-2xl.font-bold.text-emerald-600= t("app.name")
+%h2.mb-4.text-xl.font-semibold= t("sessions.new.title")
+= form_for resource, as: resource_name, url: session_path(resource_name) do |f|
+  = render "shared/text_field", form: f, attribute: :email, type: :email, autocomplete: "email"
+  = render "shared/password_field", form: f, attribute: :password, autocomplete: "current-password"
+  = f.submit t("sessions.new.submit"), class: "w-full rounded-md bg-emerald-600 px-4 py-3 text-base font-semibold text-white hover:bg-emerald-700"
+%p.mt-6.text-sm
+  = link_to t("sessions.new.forgot_password"), new_password_path(resource_name), class: "text-emerald-700 underline"
+%p.mt-2.text-sm
+  = link_to t("sessions.new.register"), new_trainer_path, class: "text-emerald-700 underline"

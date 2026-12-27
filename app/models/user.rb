@@ -1,8 +1,13 @@
+require "net/smtp"
+
 # One model for both roles (DESIGN.md §4.2). Client and invitation states are
 # derived from timestamps, never stored (§4.6, D10).
 class User < ApplicationRecord
   ROLES = %w[trainer client].freeze
   INVITATION_VALIDITY = 3.days
+  EMAIL_DELIVERY_ERRORS = [
+    Net::SMTPError, IOError, SystemCallError, Timeout::Error, SocketError
+  ].freeze
 
   devise :database_authenticatable, :recoverable, :validatable, :invitable
 
@@ -59,6 +64,41 @@ class User < ApplicationRecord
     return false if client? && invitation_accepted_at.nil?
 
     super
+  end
+
+  # Devise checks this on every request, so a client deactivated while logged in
+  # loses access on the next request (DESIGN.md 5.1, R7).
+  def active_for_authentication?
+    super && can_log_in?
+  end
+
+  def inactive_message
+    if client? && !active?
+      :deactivated
+    elsif client? && !completed?
+      :not_completed
+    else
+      super
+    end
+  end
+
+  # Recovery must never complete an invitation: incomplete clients get no email
+  # (DESIGN.md 5.4). A delivery failure is logged without the token and does not
+  # change the generic response (7.10).
+  def send_reset_password_instructions
+    return unless completed?
+
+    super
+  rescue *EMAIL_DELIVERY_ERRORS => e
+    Rails.logger.error("Password reset email could not be sent (#{e.class})")
+    nil
+  end
+
+  # The link is valid for 15 minutes and invalid from the 15th minute on
+  # (SPEC 19.2); Devise's own check would still accept exactly 15 minutes.
+  def reset_password_period_valid?
+    reset_password_sent_at.present? &&
+      reset_password_sent_at + self.class.reset_password_within > Time.current
   end
 
   private
