@@ -1,3 +1,4 @@
+# Keep in sync with bin/check (DESIGN.md 8.2). The production asset build runs only in bin/check.
 name: CI
 
 on:
@@ -5,9 +6,64 @@ on:
   push:
     branches: [ main ]
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
 jobs:
-  check:
+  brakeman:
+    name: Brakeman
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Ruby
+        uses: ./.github/actions/ruby-setup
+
+      - name: Brakeman
+        run: bundle exec brakeman --no-pager --quiet
+
+  bundler-audit:
+    name: Bundler Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Ruby
+        uses: ./.github/actions/ruby-setup
+
+      - name: Bundler Audit
+        run: bundle exec bundler-audit check --update
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Ruby
+        uses: ./.github/actions/ruby-setup
+
+      - name: RuboCop
+        run: bundle exec rubocop
+
+      - name: HAML-Lint
+        if: ${{ !cancelled() }}
+        run: bundle exec haml-lint app/views
+
+  rspec:
+    name: RSpec
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     services:
       postgres:
@@ -24,6 +80,7 @@ jobs:
           --health-retries 5
 
     env:
+      RAILS_ENV: test
       DB_HOST: localhost
       DB_PORT: 5432
       DB_USERNAME: postgres
@@ -34,23 +91,77 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: .ruby-version
-          bundler-cache: true
+        uses: ./.github/actions/ruby-setup
+
+      - name: Prepare database
+        run: bin/rails db:prepare
+
+      - name: Build Tailwind CSS
+        run: bin/rails tailwindcss:build
+
+      - name: Zeitwerk check
+        run: bin/rails zeitwerk:check
+
+      - name: Tests (without system tests)
+        run: bundle exec rspec --exclude-pattern "spec/system/**/*_spec.rb"
+
+  capybara:
+    name: Capybara
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      RAILS_ENV: test
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      APP_HOST: localhost:3000
+      APP_PROTOCOL: http
+      MAIL_FROM: trener@example.com
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Ruby
+        uses: ./.github/actions/ruby-setup
+
+      - name: Prepare database
+        run: bin/rails db:prepare
+
+      - name: Build Tailwind CSS
+        run: bin/rails tailwindcss:build
 
       - name: Set up Chrome
-        uses: browser-actions/setup-chrome@v1
+        id: chrome
+        uses: browser-actions/setup-chrome@v2
 
-      - name: Verify
-        run: bin/check
+      - name: System tests
+        env:
+          SE_BROWSER_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: bundle exec rspec spec/system
 
       - name: Upload system-test screenshots
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: screenshots
           path: tmp/screenshots
