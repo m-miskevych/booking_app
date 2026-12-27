@@ -15,5 +15,7 @@
     = stylesheet_link_tag :app, "data-turbo-track": "reload"
     = javascript_importmap_tags
   %body.bg-gray-50.text-gray-900
+    = render "shared/navigation" if user_signed_in?
     %main.mx-auto.max-w-3xl.px-5.py-8
+      = render "shared/flash"
       = yield

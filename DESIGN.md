@@ -109,7 +109,7 @@ Rails (single Puma process)
 
 ### 2.4 Global Conventions
 
-- **Language:** the only user-facing locale is `sk`. All text (screens, validations, errors, statuses, emails, Stimulus text) lives in `config/locales/` (`sk.yml`, `devise.sk.yml`, `devise_invitable.sk.yml`). No hard-coded Slovak strings in HAML, Ruby, or JavaScript. Stimulus receives translated text from the server through `data-*` attributes.
+- **Language:** the only user-facing locale is `sk`. All text (screens, validations, errors, statuses, emails, Stimulus text) lives in `config/locales/` (`sk.yml`, `devise.sk.yml`, `devise_invitable.sk.yml`). No hard-coded Slovak strings in HAML, Ruby, or JavaScript. Stimulus receives translated text from the server through `data-*` attributes. The only exception are the static error pages in `public/` (§6.4).
 - **Time:** `config.time_zone = "Europe/Bratislava"`. The database stores UTC (`timestamp(6) without time zone`). Dates in forms use `YYYY-MM-DD`, times use `HH:MM`. Displayed format: `d. M. yyyy` and `HH:MM`, for example `3. 12. 2026, 10:30–11:30`.
 - **Visual identity (D13):** application name "Rezervácie tréningov", short name "Tréningy"; one accent color (Tailwind `emerald-600`) on neutral grays; app icon is a simple generated square with the letter "T" in the accent color.
 - **Status labels (Slovak):** booking "Potvrdená" / "Zrušená"; marker "Neskoré zrušenie"; client "Aktívny" / "Neaktívny"; invitation states in §4.6.
@@ -492,7 +492,7 @@ All unmet rules are reported at once (SPEC 17.1). The four minimum rules (length
 - The token is stored as a digest by Devise; validity is measured from `reset_password_sent_at`; it is cleared only after a successful password change.
 - A failed submission (weak password, mismatch) keeps the token valid; its expiry keeps running.
 - Changing a user's email clears any unused reset token (Devise behavior; tested in step 4).
-- An invalid, used, or expired link shows "Odkaz na obnovenie hesla je neplatný alebo jeho platnosť vypršala." and a link to request a new one.
+- An invalid, used, or expired link shows "Odkaz na obnovenie hesla je neplatný alebo jeho platnosť vypršala." and a link to request a new one. The response status is `422`, both when the link is opened (`GET`) and when the form is submitted (`PUT`).
 
 ### 5.5 Authorization
 
@@ -541,6 +541,7 @@ When exceeded: status `429` and the page shows "Príliš veľa pokusov. Skúste 
 
 - CSRF protection stays enabled for **all** forms, including login, registration, recovery, and invitation acceptance. Rails form helpers include the token; no controller may skip `verify_authenticity_token`.
 - `config.filter_parameters` includes `password`, `password_confirmation`, `token`, `invitation_token`, `reset_password_token`. Tokens never appear in logs.
+- Email bodies are never written to the log, in any environment. `config/initializers/mailer_logging.rb` removes the debug-level message dump of `ActionMailer::LogSubscriber` and keeps only the one-line delivery entries. A test captures every logger at debug level through the full password-recovery flow and fails if a token appears. The override copies framework code, so it must be checked again whenever Rails is upgraded.
 - Return navigation accepts only internal paths that start with `/trainer/` or `/client/` and belong to the actor's area; anything else falls back to the default screen (§6.6).
 - GET requests never change data.
 
@@ -561,6 +562,8 @@ Every protected action follows this order:
 7. Map the `Result` to a response (§6.4).
 
 Controllers contain no business rules, time calculations, or transactions.
+
+**Malformed parameters.** A wrongly structured parameter (for example `user=foo` instead of `user[email]=…`) never causes a `500`. The response is `400`; on login it may instead be the same response as for invalid credentials. This applies equally to the keys used by rate limits (§5.6) and to every form added in later steps.
 
 ### 6.2 Routes
 
@@ -674,6 +677,14 @@ Error keys are translated in `config/locales/sk.yml` under `errors.<service>.<ke
 | not logged in | redirect to login |
 
 Turbo is used for navigation and for replacing the form or the available-times frame. It never changes validation, authorization, or the outcome.
+
+**Error pages.**
+
+- Errors not handled by the application are shown by the default Rails mechanism (`ActionDispatch::PublicExceptions`) from static Slovak files: `public/400.html`, `404.html`, `406.html`, `422.html`, `500.html`, and `406-unsupported-browser.html`. Each has `lang="sk"`, inline styles, and no dependency on the application or the database. They are the only exception to the rule that texts live in `config/locales/` (§2.4).
+- No custom `exceptions_app`, no `ErrorsController`, and no `/404` or `/422` routes are used.
+- `403` (wrong role area), `404` for a record outside scope, and `429` (rate limit) are still rendered by the application inside its layout.
+- For formats other than HTML the default Rails behavior applies with the correct status code; for example, an unknown URL requested as JSON returns `404`, not `500`.
+- The test environment sets `config.consider_all_requests_local = false`, so tests exercise the same error path as production.
 
 ### 6.5 Screens and Navigation
 
@@ -1113,6 +1124,8 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
   - Rate limits for login, registration, and recovery (§5.6); security rules (§5.7).
   - Layouts with main navigation and user menu; minimal trainer and client calendar pages as login destinations.
   - Error messages are shown without English attribute names (not "Password Heslo musí mať…"), covered by a test.
+  - Slovak static error pages and the error handling in §6.4; malformed-parameter handling (§6.1) for login, registration, recovery request, and password reset.
+  - Invitation acceptance routes (§6.2) are **not** part of this step; they belong to step 4.
 - **SPEC coverage:** 1.1–1.3, 7.2, 7.3, 17.1, 19.1, 19.2; access part of 16.1.
 - **Done when:** all listed criteria pass (§8.3); a deactivated or incomplete client cannot log in or keep a session; recovery cannot complete an invitation; rate limits return 429; `bin/check` passes.
 
@@ -1121,7 +1134,7 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
 - **Depends on:** step 3.
 - **Scope**
   - Trainer client list, create, edit, details with invitation state and activity.
-  - `Clients::Create`, `Clients::Update`, `Clients::ChangeActivation`, `Invitations::Send`, `Invitations::Accept`, policies, invitation mailer view, acceptance screen, invitation rate limits.
+  - `Clients::Create`, `Clients::Update`, `Clients::ChangeActivation`, `Invitations::Send`, `Invitations::Accept`, policies, invitation mailer view, acceptance screen and its routes (`GET /users/invitation/accept`, `PUT /users/invitation`, §6.2), `devise_invitable.sk.yml`, invitation rate limits.
   - Deactivation guard tested with booking factories (booking screens come later). Blocking of booking creation for a deactivated client is verified in step 6. The booking tabs in client details are added in steps 6–8.
   - Invitation acceptance tests use a real token generated through `devise_invitable` and also verify that a weak password is rejected on acceptance. If `devise_invitable` 2.x with Devise 5 does not behave as §5.3 requires, the agent reports it under "Open questions" and does not change the design itself.
 - **SPEC coverage:** 2.1–2.4, 6A.1, 6A.2, 7.1; client part of 16.1; 17.1 for acceptance.

@@ -1,0 +1,30 @@
+sk:
+  devise:
+    failure:
+      already_authenticated: "Už ste prihlásený."
+      inactive: "Váš účet ešte nie je aktivovaný."
+      invalid: "Nesprávny e-mail alebo heslo."
+      not_found_in_database: "Nesprávny e-mail alebo heslo."
+      timeout: "Platnosť prihlásenia vypršala. Prihláste sa znova."
+      unauthenticated: "Pre pokračovanie sa musíte prihlásiť."
+      # Never reveal that a record exists: same text as invalid credentials (DESIGN.md 5.1).
+      not_completed: "Nesprávny e-mail alebo heslo."
+      invited: "Nesprávny e-mail alebo heslo."
+      deactivated: "Váš prístup bol deaktivovaný. Kontaktujte svojho trénera."
+    sessions:
+      signed_in: "Prihlásenie prebehlo úspešne."
+      signed_out: "Odhlásenie prebehlo úspešne."
+      already_signed_out: "Odhlásenie prebehlo úspešne."
+    passwords:
+      send_paranoid_instructions: "Ak existuje účet s touto e-mailovou adresou, poslali sme na ňu odkaz na obnovenie hesla."
+      send_instructions: "Ak existuje účet s touto e-mailovou adresou, poslali sme na ňu odkaz na obnovenie hesla."
+      updated: "Heslo bolo zmenené."
+      updated_not_active: "Heslo bolo zmenené. Teraz sa môžete prihlásiť."
+      no_token: "Odkaz na obnovenie hesla je neplatný alebo jeho platnosť vypršala."
+    mailer:
+      reset_password_instructions:
+        subject: "Obnovenie hesla"
+  errors:
+    messages:
+      expired: "má vypršanú platnosť"
+      not_found: "sa nenašlo"

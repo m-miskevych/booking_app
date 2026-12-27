@@ -1,0 +1,5 @@
+- content_for :title, t("passwords.invalid_token.title")
+%h1.mb-6.text-2xl.font-bold.text-emerald-600= t("app.name")
+%h2.mb-2.text-xl.font-semibold= t("passwords.invalid_token.title")
+%p.mb-4{ role: "alert" }= t("passwords.invalid_token.body")
+= link_to t("passwords.invalid_token.request_new"), new_user_password_path, class: "font-medium text-emerald-700 underline"

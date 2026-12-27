@@ -2,10 +2,76 @@ sk:
   app:
     name: "Rezervácie tréningov"
     short_name: "Tréningy"
-  pages:
-    home:
-      smoke_waiting: "Načítava sa…"
-      smoke_ready: "Aplikácia je pripravená."
+  support:
+    array:
+      words_connector: ", "
+      two_words_connector: " a "
+      last_word_connector: " a "
+  nav:
+    calendar: "Kalendár"
+    menu: "Menu"
+    sign_out: "Odhlásiť sa"
+    main: "Hlavná navigácia"
+  flash:
+    trainer_registered: "Účet bol vytvorený."
+  errors_pages:
+    not_found:
+      title: "Stránka sa nenašla"
+      body: "Požadovaná stránka neexistuje."
+    forbidden:
+      title: "Nemáte prístup"
+      body: "Na túto stránku nemáte oprávnenie."
+    too_many_requests:
+      title: "Príliš veľa pokusov"
+      body: "Príliš veľa pokusov. Skúste to znova o niekoľko minút."
+    back_home: "Späť na úvod"
+  calendars:
+    trainer:
+      title: "Kalendár trénera"
+      placeholder: "Vitajte, %{name}."
+    client:
+      title: "Kalendár"
+      placeholder: "Vitajte, %{name}."
+  password:
+    show: "Zobraziť heslo"
+    hide: "Skryť heslo"
+    hints_title: "Heslo musí obsahovať:"
+    hints:
+      length: "aspoň 12 znakov"
+      uppercase: "aspoň jedno veľké písmeno"
+      digit: "aspoň jednu číslicu"
+      special: "aspoň jeden špeciálny znak"
+  sessions:
+    new:
+      title: "Prihlásenie"
+      submit: "Prihlásiť sa"
+      forgot_password: "Zabudnuté heslo"
+      register: "Registrovať sa ako tréner"
+  trainer_registrations:
+    new:
+      title: "Registrácia trénera"
+      submit: "Vytvoriť účet"
+      back_to_login: "Už mám účet"
+  passwords:
+    new:
+      title: "Zabudnuté heslo"
+      intro: "Zadajte e-mail svojho účtu. Ak účet existuje, pošleme vám odkaz na obnovenie hesla."
+      submit: "Poslať odkaz"
+      back_to_login: "Späť na prihlásenie"
+    edit:
+      title: "Nové heslo"
+      submit: "Nastaviť nové heslo"
+    invalid_token:
+      title: "Odkaz je neplatný"
+      body: "Odkaz na obnovenie hesla je neplatný alebo jeho platnosť vypršala."
+      request_new: "Požiadať o nový odkaz"
+  mailers:
+    reset_password:
+      greeting: "Dobrý deň, %{name},"
+      intro: "dostali sme žiadosť o obnovenie hesla k vášmu účtu v aplikácii %{app}."
+      button: "Nastaviť nové heslo"
+      validity: "Odkaz je platný 15 minút."
+      ignore: "Ak ste o obnovenie hesla nežiadali, tento e-mail ignorujte. Vaše heslo sa nezmení."
   errors:
     messages:
       blank: "nesmie byť prázdne"
@@ -17,11 +83,26 @@ sk:
       must_be_after_start: "musí byť neskôr ako začiatok"
       required: "musí existovať"
   activerecord:
+    attributes:
+      user:
+        name: "Meno"
+        email: "E-mail"
+        password: "Heslo"
+        password_confirmation: "Potvrdenie hesla"
     errors:
       models:
         user:
           attributes:
+            name:
+              blank: "Meno je povinné."
+            email:
+              blank: "E-mail je povinný."
+              invalid: "E-mail nie je platný."
+              taken: "Tento e-mail už existuje."
+            password_confirmation:
+              confirmation: "Potvrdenie hesla sa nezhoduje s heslom."
             password:
+              blank: "Heslo je povinné."
               too_short: "Heslo musí mať aspoň 12 znakov."
               too_long: "Heslo môže mať najviac 128 znakov."
               missing_uppercase: "Heslo musí obsahovať aspoň jedno veľké písmeno."

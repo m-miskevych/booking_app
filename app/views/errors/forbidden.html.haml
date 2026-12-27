@@ -1,0 +1,4 @@
+- content_for :title, t("errors_pages.forbidden.title")
+%h1.mb-4.text-2xl.font-bold= t("errors_pages.forbidden.title")
+%p.mb-4= t("errors_pages.forbidden.body")
+= link_to t("errors_pages.back_home"), root_path, class: "font-medium text-emerald-700 underline"

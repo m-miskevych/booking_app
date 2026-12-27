@@ -5,11 +5,22 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+  # Registration is not a Devise module; invitation routes are added in step 4
+  # (DESIGN.md 6.2): Devise Invitable's create/new/destroy routes are never exposed.
+  devise_for :users,
+    skip: [ :registrations, :invitations ],
+    controllers: { sessions: "users/sessions", passwords: "users/passwords" }
 
-  # Defines the root path route ("/")
-  # Temporary home page for the step 1 smoke test (replaced in step 3).
-  root "pages#home"
+  resources :trainers, only: [ :new, :create ], controller: "trainer_registrations"
+
+  namespace :trainer do
+    resource :calendar, only: :show
+  end
+
+  namespace :client do
+    resource :calendar, only: :show
+  end
+
+  # Logged in: role calendar; otherwise login.
+  root "home#show"
 end
