@@ -21,6 +21,9 @@ sk:
     client_activated: "Klient bol aktivovaný."
     client_deactivated: "Klient bol deaktivovaný."
     invitation_sent: "Pozvánka odoslaná."
+    availability_created: "Dostupnosť bola uložená."
+    availability_updated: "Dostupnosť bola upravená."
+    availability_removed: "Dostupnosť bola odstránená."
   errors_pages:
     not_found:
       title: "Stránka sa nenašla"
@@ -32,13 +35,52 @@ sk:
       title: "Príliš veľa pokusov"
       body: "Príliš veľa pokusov. Skúste to znova o niekoľko minút."
     back_home: "Späť na úvod"
+  date:
+    day_names: [ "nedeľa", "pondelok", "utorok", "streda", "štvrtok", "piatok", "sobota" ]
+    abbr_day_names: [ "Ne", "Po", "Ut", "St", "Št", "Pi", "So" ]
+    formats:
+      default: "%-d. %-m. %Y"
+      date_only: "%-d. %-m. %Y"
+      short_date: "%-d. %-m."
   calendars:
+    previous: "Predchádzajúci"
+    next: "Nasledujúci"
+    today: "Dnes"
     trainer:
       title: "Kalendár trénera"
-      placeholder: "Vitajte, %{name}."
+      view_switch: "Zobrazenie kalendára"
+      view_day: "Deň"
+      view_week: "Týždeň"
+      add_availability: "Pridať dostupnosť"
     client:
       title: "Kalendár"
-      placeholder: "Vitajte, %{name}."
+      date: "Dátum"
+      show: "Zobraziť"
+      available_times: "Dostupné termíny"
+      own_sessions: "Vaše tréningy"
+      empty: "Na tento deň nie sú dostupné žiadne termíny"
+  availability:
+    back: "Späť na kalendár"
+    affected_booking: "%{date}, %{start}–%{finish}, %{client}"
+    fields:
+      date: "Dátum"
+      start_time: "Začiatok"
+      end_time: "Koniec"
+      removal_start: "Odstrániť od"
+      removal_end: "Odstrániť do"
+    new:
+      title: "Nová dostupnosť"
+      submit: "Uložiť dostupnosť"
+    edit:
+      title: "Upraviť dostupnosť"
+      current: "%{date}, %{range}"
+      change: "Zmeniť čas"
+      submit: "Uložiť zmenu"
+      in_progress: "Dostupnosť už prebieha. Začiatok nemožno zmeniť, upraviť možno iba jej budúcu časť."
+      elapsed: "Táto dostupnosť už uplynula a nemožno ju zmeniť."
+      remove_part: "Odstrániť časť dostupnosti"
+      remove_part_submit: "Odstrániť časť"
+      remove_whole: "Odstrániť celú dostupnosť"
   password:
     show: "Zobraziť heslo"
     hide: "Skryť heslo"
@@ -131,6 +173,22 @@ sk:
       deactivated: "Váš prístup bol deaktivovaný. Kontaktujte svojho trénera."
       to_login: "Prejsť na prihlásenie"
   errors:
+    availability:
+      blank: "Toto pole je povinné."
+      invalid_date: "Dátum nie je platný."
+      invalid_time: "Čas nie je platný."
+      nonexistent_time: "Tento čas v daný deň neexistuje (zmena času)."
+      ambiguous_time: "Tento čas sa v daný deň vyskytuje dvakrát (zmena času)."
+      not_half_hour: "Čas musí byť na celú alebo polovicu hodiny."
+      end_not_after_start: "Koniec musí byť neskôr ako začiatok."
+      start_in_past: "Začiatok nemôže byť v minulosti."
+      end_in_past: "Koniec nemôže byť v minulosti."
+      start_locked: "Začiatok prebiehajúcej dostupnosti nemožno zmeniť."
+      outside_range: "Čas musí byť v rámci tejto dostupnosti."
+      elapsed: "Uplynutú dostupnosť nemožno zmeniť."
+      overlap: "Dostupnosť sa prekrýva s inou dostupnosťou."
+      bookings_affected: "Zmena by ovplyvnila potvrdené rezervácie. Najprv ich zrušte."
+      session_in_progress: "Zmena by ovplyvnila práve prebiehajúci tréning, preto ju nemožno uložiť."
     clients:
       future_bookings: "Klienta nemožno deaktivovať, má budúce potvrdené rezervácie."
     invitations:

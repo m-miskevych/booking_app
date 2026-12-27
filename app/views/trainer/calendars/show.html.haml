@@ -1,3 +1,31 @@
-- content_for :title, t("calendars.trainer.title")
+-# haml-lint:disable InlineStyles
+
+:ruby
+  content_for :title, t("calendars.trainer.title")
+  step = @view == "week" ? 7 : 1
+  label = @view == "week" ? "#{l(@days.first, format: :date_only)} – #{l(@days.last, format: :date_only)}" : l(@date, format: :date_only)
 %h1.mb-4.text-2xl.font-bold= t("calendars.trainer.title")
-%p= t("calendars.trainer.placeholder", name: current_user.name)
+%div{ data: { calendar: @view, view_chosen: @view_chosen.to_s } }
+  .mb-4.flex.flex-wrap.items-center.justify-between.gap-3
+    %nav.flex.gap-2{ "aria-label": t("calendars.trainer.view_switch") }
+      - { "day" => t("calendars.trainer.view_day"), "week" => t("calendars.trainer.view_week") }.each do |view, text|
+        = link_to text, trainer_calendar_path(calendar_link_params(date: @date, view: view)), "aria-current": (@view == view ? "page" : nil),
+          class: "rounded-md border px-3 py-2 text-sm font-medium #{@view == view ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-gray-300 hover:bg-gray-100'}"
+    = link_to t("calendars.trainer.add_availability"), new_trainer_availability_range_path(date: @date.iso8601), class: "rounded-md bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+  .mb-4.flex.items-center.justify-between.gap-2
+    = link_to t("calendars.previous"), trainer_calendar_path(calendar_link_params(date: @date - step, view: @view)), class: "rounded-md border border-gray-300 px-3 py-2 text-sm hover:bg-gray-100"
+    .text-center
+      %p.font-semibold= label
+      = link_to t("calendars.today"), trainer_calendar_path(calendar_link_params(date: Time.zone.today, view: @view)), class: "text-sm text-emerald-700 underline"
+    = link_to t("calendars.next"), trainer_calendar_path(calendar_link_params(date: @date + step, view: @view)), class: "rounded-md border border-gray-300 px-3 py-2 text-sm hover:bg-gray-100"
+  .overflow-x-auto.rounded-md.border.border-gray-200.bg-white
+    .flex{ class: (@view == "week" ? "min-w-[42rem]" : nil) }
+      .w-12.shrink-0
+        .h-8
+        .relative{ style: "height: 72rem;" }
+          - 24.times do |hour|
+            %span.absolute.right-1.text-xs.text-gray-500{ style: "top: #{(hour * 100.0 / 24).round(3)}%;" }= format("%02d:00", hour)
+      - @days.each do |day|
+        .flex.min-w-24.flex-1.flex-col{ data: { date: day.iso8601 } }
+          %p.h-8.border-l.border-gray-200.px-1.text-center.text-xs.font-semibold #{t("date.abbr_day_names")[day.wday]} #{l(day, format: :short_date)}
+          = render "day_column", date: day, ranges: @ranges, bookings: @bookings, now: @now
