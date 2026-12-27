@@ -1,4 +1,4 @@
--# locals: errors (operation errors under :base), affected_bookings
+-# locals: errors (operation errors under :base), affected_bookings, return_to (path back to the blocked form)
 - messages = availability_messages(errors, :base)
 - if messages.any?
   - messages.each do |message|
@@ -6,4 +6,4 @@
 - if affected_bookings.present?
   %ul.mb-4.list-disc.pl-6.text-sm
     - affected_bookings.each do |booking|
-      %li= t("availability.affected_booking", date: l(booking.starts_at, format: :date_only), start: l(booking.starts_at, format: :time_only), finish: l(booking.ends_at, format: :time_only), client: booking.client.name)
+      %li= link_to t("availability.affected_booking", date: l(booking.starts_at, format: :date_only), start: l(booking.starts_at, format: :time_only), finish: l(booking.ends_at, format: :time_only), client: booking.client.name), trainer_booking_path(booking, return_to: return_to), class: "text-emerald-700 underline"

@@ -1,6 +1,8 @@
 module Trainer
   # POST /trainer/clients/:client_id/invitation (DESIGN.md 6.2): send or resend.
   class ClientInvitationsController < BaseController
+    include BookingTabs
+
     rate_limit to: 5, within: 1.hour, only: :create, name: "invitation_client",
       by: -> { "#{current_user.id}:#{params[:client_id]}" },
       store: RateLimits::STORE, with: -> { render_too_many_requests }
@@ -14,6 +16,7 @@ module Trainer
       else
         @client = result.record
         @error_keys = result.errors[:base]
+        load_client_bookings(client, nil)
         render "trainer/clients/show", status: :unprocessable_entity
       end
     end

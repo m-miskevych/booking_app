@@ -16,6 +16,6 @@
   - bookings.each do |booking|
     - segment = calendar_segment(booking.starts_at, booking.ends_at, date)
     - next unless segment
-    .absolute.inset-x-1.z-10.overflow-hidden.rounded.bg-emerald-700.px-1.text-xs.text-white{ style: calendar_segment_style(segment), data: { kind: "booking" } }
+    = link_to trainer_booking_path(booking, return_to: return_to), class: "absolute inset-x-1 z-10 block overflow-hidden rounded bg-emerald-700 px-1 text-xs text-white", style: calendar_segment_style(segment), data: { kind: "booking" } do
       %p.font-semibold= booking.client.name
       %p= calendar_time_range(booking.starts_at, booking.ends_at)

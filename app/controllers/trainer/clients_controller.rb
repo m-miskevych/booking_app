@@ -2,6 +2,9 @@ module Trainer
   # Client list, create, edit and details (DESIGN.md 6.2). Business rules live
   # in Clients::Create and Clients::Update.
   class ClientsController < BaseController
+    include ScalarParams
+    include BookingTabs
+
     require_hash_params :user, only: [ :create, :update ]
 
     def index
@@ -12,6 +15,7 @@ module Trainer
     def show
       @client = find_client
       authorize @client
+      load_client_bookings(@client, scalar_param(:tab))
     end
 
     def new

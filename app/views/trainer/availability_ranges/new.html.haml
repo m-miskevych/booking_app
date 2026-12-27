@@ -1,6 +1,6 @@
 - content_for :title, t("availability.new.title")
 %h1.mb-4.text-2xl.font-bold= t("availability.new.title")
-= render "errors", errors: @errors, affected_bookings: []
+= render "errors", errors: @errors, affected_bookings: [], return_to: new_trainer_availability_range_path
 = form_with url: trainer_availability_ranges_path, method: :post, html: { novalidate: true } do
   .mb-4
     = label_tag "availability_date", t("availability.fields.date"), class: "block text-sm font-medium text-gray-700"

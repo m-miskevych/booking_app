@@ -10,6 +10,9 @@ class Booking < ApplicationRecord
 
   scope :confirmed, -> { where(status: "confirmed") }
   scope :cancelled, -> { where(status: "cancelled") }
+  # Overview tabs (DESIGN.md 7.6): a session in progress stays planned until it ends.
+  scope :planned, ->(now = Time.current) { confirmed.where("ends_at > ?", now).order(:starts_at, :id) }
+  scope :past, ->(now = Time.current) { confirmed.where("ends_at <= ?", now).order(starts_at: :desc, id: :desc) }
 
   before_validation :set_ends_at
 

@@ -1179,6 +1179,10 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
   - Final trainer calendar layout (§6.5), day/week switch with responsive default, date navigation, "Dnes".
   - Return navigation with `return_to` (§6.6), sorting and empty states in all tabs, consistent Slovak texts, mobile and desktop layouts.
   - System tests of the main journeys at both sizes.
+  - Follow-ups from step 6 verification:
+    - `return_to` also rejects percent-encoded `..` segments (for example `/trainer/%2e%2e/client/calendar`), covered by a test.
+    - A `Bookings::Create` test with a client who is active in memory but already deactivated in the database.
+    - The trainer calendar has one "Pridať" button with the choices "Dostupnosť" and "Rezervácia", as described in §6.5.
 - **SPEC coverage:** completion of 4.1, 4.2, 8.1, 10.1, 10.2, 20.1, 20.2; mobile, language, and time-zone constraints.
 - **Done when:** all screens match §6.5; system tests pass at mobile and desktop sizes; `bin/check` passes.
 

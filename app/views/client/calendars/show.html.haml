@@ -8,12 +8,16 @@
     = submit_tag t("calendars.client.show"), name: nil, class: "rounded-md border border-gray-300 px-3 py-2 text-sm font-medium hover:bg-gray-100"
   = link_to t("calendars.next"), client_calendar_path(date: (@date + 1).iso8601), class: "rounded-md border border-gray-300 px-3 py-2 text-sm hover:bg-gray-100"
 %p.mb-4.text-center.font-semibold= l(@date, format: :date_only)
+- booking_messages(@conflict_errors, :base).each do |message|
+  %p.mb-4.rounded-md.bg-red-50.px-4.py-3.text-sm.text-red-800{ role: "alert" }= message
 - if @sessions.any?
   %section.mb-6
     %h2.mb-2.text-lg.font-semibold= t("calendars.client.own_sessions")
     %ul.space-y-2
       - @sessions.each do |session|
-        %li.rounded-md.bg-emerald-700.px-4.py-3.text-white{ data: { kind: "own-session" } }= calendar_time_range(session.starts_at, session.ends_at)
+        %li{ data: { kind: "own-session" } }
+          = link_to calendar_time_range(session.starts_at, session.ends_at), client_booking_path(session, return_to: client_calendar_path(date: @date.iso8601)), class: "block rounded-md bg-emerald-700 px-4 py-3 text-white"
+
 %section
   %h2.mb-2.text-lg.font-semibold= t("calendars.client.available_times")
   - if @slots.empty?
@@ -21,4 +25,5 @@
   - else
     %ul.grid.grid-cols-2.gap-2
       - @slots.each do |starts_at, ends_at|
-        %li.rounded-md.border.border-emerald-300.bg-emerald-50.px-4.py-3.text-center{ data: { kind: "slot" } }= calendar_time_range(starts_at, ends_at)
+        %li{ data: { kind: "slot" } }
+          = link_to calendar_time_range(starts_at, ends_at), new_client_booking_path(date: @date.iso8601, start_time: local_time_value(starts_at)), class: "block rounded-md border border-emerald-300 bg-emerald-50 px-4 py-3 text-center"

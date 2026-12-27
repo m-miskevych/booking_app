@@ -22,6 +22,13 @@ class Result
     new(:blocked, record: record, affected_bookings: affected_bookings, errors: errors)
   end
 
+  def self.conflict(record = nil, errors: {}) = new(:conflict, record: record, errors: errors)
+
+  # The action needs an acknowledgement first; nothing has been changed.
+  def self.confirmation_required(record = nil, warning: :late_cancellation)
+    new(:confirmation_required, record: record, warning: warning)
+  end
+
   # Error keys of a record by attribute, for example { email: [:taken] }.
   def self.errors_of(record)
     record.errors.group_by_attribute.transform_values { |errors| errors.map(&:type) }

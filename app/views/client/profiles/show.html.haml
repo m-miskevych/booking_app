@@ -1,0 +1,12 @@
+- content_for :title, t("profile.title")
+%h1.mb-4.text-2xl.font-bold= t("profile.title")
+%dl.mb-6.space-y-3.rounded-md.border.border-gray-200.bg-white.p-4
+  %div
+    %dt.text-sm.text-gray-600= t("profile.name")
+    %dd= current_user.name
+  %div
+    %dt.text-sm.text-gray-600= t("profile.email")
+    %dd= current_user.email
+- tabs = BookingTabs::BOOKING_TABS.index_with { |key| client_profile_path(tab: key) }
+= render "shared/booking_tabs", tabs: tabs, current: @tab, label: t("profile.tabs_label")
+= render "shared/booking_list", bookings: @bookings, kind: :client, return_to: tabs[@tab], empty: t("profile.empty_#{@tab}")

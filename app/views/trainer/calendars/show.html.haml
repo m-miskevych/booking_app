@@ -11,7 +11,9 @@
       - { "day" => t("calendars.trainer.view_day"), "week" => t("calendars.trainer.view_week") }.each do |view, text|
         = link_to text, trainer_calendar_path(calendar_link_params(date: @date, view: view)), "aria-current": (@view == view ? "page" : nil),
           class: "rounded-md border px-3 py-2 text-sm font-medium #{@view == view ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-gray-300 hover:bg-gray-100'}"
-    = link_to t("calendars.trainer.add_availability"), new_trainer_availability_range_path(date: @date.iso8601), class: "rounded-md bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+    .flex.gap-2
+      = link_to t("calendars.trainer.add_availability"), new_trainer_availability_range_path(date: @date.iso8601), class: "rounded-md bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+      = link_to t("calendars.trainer.add_booking"), new_trainer_booking_path(date: @date.iso8601), class: "rounded-md bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
   .mb-4.flex.items-center.justify-between.gap-2
     = link_to t("calendars.previous"), trainer_calendar_path(calendar_link_params(date: @date - step, view: @view)), class: "rounded-md border border-gray-300 px-3 py-2 text-sm hover:bg-gray-100"
     .text-center
@@ -28,4 +30,4 @@
       - @days.each do |day|
         .flex.min-w-24.flex-1.flex-col{ data: { date: day.iso8601 } }
           %p.h-8.border-l.border-gray-200.px-1.text-center.text-xs.font-semibold #{t("date.abbr_day_names")[day.wday]} #{l(day, format: :short_date)}
-          = render "day_column", date: day, ranges: @ranges, bookings: @bookings, now: @now
+          = render "day_column", date: day, ranges: @ranges, bookings: @bookings, now: @now, return_to: trainer_calendar_path(calendar_link_params(date: @date, view: @view))
