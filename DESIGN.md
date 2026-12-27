@@ -1183,6 +1183,9 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
     - `return_to` also rejects percent-encoded `..` segments (for example `/trainer/%2e%2e/client/calendar`), covered by a test.
     - A `Bookings::Create` test with a client who is active in memory but already deactivated in the database.
     - The trainer calendar has one "Pridať" button with the choices "Dostupnosť" and "Rezervácia", as described in §6.5.
+  - Follow-ups from step 7 verification:
+    - When marker removal fails, `Trainer::LateCancellationsController` renders the current state from `result.record`, not the booking loaded before the lock, covered by a test.
+    - Cancelling a training that has already started shows its own message "Rezerváciu už nemožno zrušiť, tréning sa už začal." instead of the booking-creation text. The error key `start_in_past` stays.
 - **SPEC coverage:** completion of 4.1, 4.2, 8.1, 10.1, 10.2, 20.1, 20.2; mobile, language, and time-zone constraints.
 - **Done when:** all screens match §6.5; system tests pass at mobile and desktop sizes; `bin/check` passes.
 
