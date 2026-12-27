@@ -1,0 +1,33 @@
+# Local configuration and secrets
+/.env
+/.env.*
+!/.env.example
+/.claude/settings.local.json
+/config/master.key
+
+# Logs, temp files, local data
+/log/*
+/tmp/*
+!/log/.keep
+!/tmp/.keep
+/tmp/pids/*
+!/tmp/pids/.keep
+/tmp/storage/*
+!/tmp/storage/.keep
+/storage/*
+!/storage/.keep
+
+# Generated assets
+/public/assets
+/app/assets/builds/*
+!/app/assets/builds/.keep
+
+# Test output
+/coverage
+/spec/examples.txt
+/tmp/screenshots
+
+# Misc
+.byebug_history
+/node_modules
+.DS_Store
