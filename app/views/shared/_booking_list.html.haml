@@ -1,4 +1,5 @@
--# locals: bookings, kind (:trainer or :client), return_to, empty
+-# locals: bookings, kind (:trainer or :client), return_to, empty, show_client (optional)
+- show_client = local_assigns.fetch(:show_client, false)
 - if bookings.empty?
   %p.rounded-md.bg-gray-100.px-4.py-3.text-sm{ data: { kind: "empty" } }= empty
 - else
@@ -7,5 +8,13 @@
       - path = kind == :trainer ? trainer_booking_path(booking, return_to: return_to) : client_booking_path(booking, return_to: return_to)
       %li{ data: { kind: "booking" } }
         = link_to path, class: "flex items-center justify-between gap-2 px-4 py-3 hover:bg-gray-50" do
-          %span.font-medium= booking_summary_line(booking)
-          %span.text-sm.text-emerald-700= booking_status_label(booking)
+          %span
+            - if show_client
+              %span.block.font-medium= booking.client.name
+            %span.block{ class: show_client ? "text-sm" : "font-medium" }= booking_summary_line(booking)
+            - if booking.cancelled?
+              %span.block.text-sm.text-gray-600= t("bookings.cancelled_by_line", by: cancelled_by_label(booking), at: l(booking.cancelled_at, format: :local))
+          %span.text-right
+            %span.block.text-sm{ class: booking.cancelled? ? "text-gray-600" : "text-emerald-700" }= booking_status_label(booking)
+            - if booking.late_cancellation?
+              %span.block.text-sm.font-medium.text-amber-800{ data: { kind: "late-marker" } }= t("bookings.late_marker")

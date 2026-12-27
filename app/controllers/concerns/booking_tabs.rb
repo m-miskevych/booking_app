@@ -1,9 +1,9 @@
-# "Naplánované" and "Minulé" booking tabs (DESIGN.md 6.6, 7.6). An invalid `tab`
-# falls back to "planned". The "Zrušené" tab belongs to step 7.
+# "Naplánované", "Minulé" and "Zrušené" booking tabs (DESIGN.md 6.6, 7.6). An invalid `tab`
+# falls back to "planned".
 module BookingTabs
   extend ActiveSupport::Concern
 
-  BOOKING_TABS = %w[planned past].freeze
+  BOOKING_TABS = %w[planned past cancelled].freeze
 
   private
 
@@ -11,7 +11,12 @@ module BookingTabs
   def load_booking_tab(scope, tab_param)
     @tab = BOOKING_TABS.include?(tab_param) ? tab_param : "planned"
     now = Time.current
-    @bookings = @tab == "past" ? scope.past(now) : scope.planned(now)
+    @bookings =
+      case @tab
+      when "past" then scope.past(now)
+      when "cancelled" then scope.recently_cancelled
+      else scope.planned(now)
+      end
   end
 
   # The trainer's view of one own client's bookings, through the policy scope.

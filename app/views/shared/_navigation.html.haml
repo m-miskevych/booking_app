@@ -5,6 +5,7 @@
       = link_to t("nav.calendar"), role_calendar_path, class: "text-sm font-medium text-gray-700 hover:text-emerald-600"
       - if current_user.trainer?
         = link_to t("nav.clients"), trainer_clients_path, class: "text-sm font-medium text-gray-700 hover:text-emerald-600"
+        = link_to t("nav.cancellations"), trainer_cancellations_path, class: "text-sm font-medium text-gray-700 hover:text-emerald-600"
       - else
         = link_to t("nav.profile"), client_profile_path, class: "text-sm font-medium text-gray-700 hover:text-emerald-600"
     %details.relative

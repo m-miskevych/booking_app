@@ -13,4 +13,5 @@
   %div
     %dt.text-sm.text-gray-600= t("bookings.fields.status")
     %dd= booking_status_label(@booking)
+= render "shared/booking_cancellation", booking: @booking, back_path: @back_path, errors: @errors, warning: @warning
 %p.text-sm= link_to t("bookings.back"), @back_path, class: "text-emerald-700 underline"

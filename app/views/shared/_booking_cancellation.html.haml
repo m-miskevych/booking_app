@@ -1,0 +1,29 @@
+-# locals: booking, back_path, errors (service error keys or nil), warning (:late_cancellation or nil)
+- Array(errors && errors[:base]).each do |key|
+  %p.mb-4.rounded-md.bg-red-50.px-4.py-3.text-sm.text-red-800{ role: "alert" }= t("errors.bookings.#{key}")
+- if booking.cancelled?
+  %dl.mb-6.space-y-3.rounded-md.border.border-gray-200.bg-white.p-4{ data: { kind: "cancellation" } }
+    %div
+      %dt.text-sm.text-gray-600= t("bookings.fields.cancelled_by")
+      %dd= cancelled_by_label(booking)
+    %div
+      %dt.text-sm.text-gray-600= t("bookings.fields.cancelled_at")
+      %dd= l(booking.cancelled_at, format: :local)
+    - if booking.late_cancellation?
+      %div
+        %dt.text-sm.text-gray-600= t("bookings.fields.marker")
+        %dd.font-medium.text-amber-800{ data: { kind: "late-marker" } }= t("bookings.late_marker")
+  - if booking.late_cancellation? && current_user.trainer?
+    = button_to t("bookings.remove_marker"), trainer_booking_late_cancellation_path(booking, return_to: back_path), method: :delete,
+      class: "mb-6 rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold hover:bg-gray-100"
+- elsif cancellable?(booking)
+  - late = late_cancellation_warning?(booking, warning)
+  - if late
+    %p.mb-4.rounded-md.bg-amber-50.px-4.py-3.text-sm.text-amber-900{ role: "alert", data: { kind: "late-warning" } }= t("bookings.cancel.late_warning")
+  = form_with url: booking_cancellation_path(booking), method: :patch,
+    data: (late ? {} : { controller: "confirm", action: "submit->confirm#ask", confirm_message_value: t("bookings.cancel.confirm_message") }) do
+    = hidden_field_tag :return_to, back_path
+    - if late
+      = hidden_field_tag :late_cancellation_acknowledged, "true"
+    = submit_tag late ? t("bookings.cancel.confirm_late") : t("bookings.cancel.submit"),
+      class: "mb-6 w-full rounded-md bg-red-600 px-4 py-3 text-base font-semibold text-white hover:bg-red-700"

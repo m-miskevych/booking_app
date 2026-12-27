@@ -23,7 +23,10 @@ Rails.application.routes.draw do
     resources :availability_ranges, only: [ :new, :create, :edit, :update, :destroy ] do
       resources :removals, only: :create, controller: "availability_removals"
     end
-    resources :bookings, only: [ :new, :create, :show ]
+    resources :bookings, only: [ :new, :create, :show ] do
+      resource :late_cancellation, only: :destroy
+    end
+    resources :cancellations, only: :index
     resources :clients, only: [ :index, :new, :create, :show, :edit, :update ] do
       resource :invitation, only: :create, controller: "client_invitations"
       resource :activation, only: :update, controller: "client_activations"
@@ -35,6 +38,9 @@ Rails.application.routes.draw do
     resources :bookings, only: [ :new, :create, :show ]
     resource :profile, only: :show
   end
+
+  # Cancelling is shared by both roles; the booking comes from the actor's policy scope (6.2).
+  patch "bookings/:id/cancellation", to: "booking_cancellations#update", as: :booking_cancellation
 
   # Logged in: role calendar; otherwise login.
   root "home#show"

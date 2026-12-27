@@ -14,6 +14,9 @@ class Booking < ApplicationRecord
   scope :planned, ->(now = Time.current) { confirmed.where("ends_at > ?", now).order(:starts_at, :id) }
   scope :past, ->(now = Time.current) { confirmed.where("ends_at <= ?", now).order(starts_at: :desc, id: :desc) }
 
+  # "Zrušené" lists (DESIGN.md 7.6): most recently cancelled first.
+  scope :recently_cancelled, -> { cancelled.order(cancelled_at: :desc, id: :desc) }
+
   before_validation :set_ends_at
 
   validates :starts_at, :ends_at, presence: true
@@ -22,6 +25,7 @@ class Booking < ApplicationRecord
 
   def confirmed? = status == "confirmed"
   def cancelled? = status == "cancelled"
+  def cancelled_by_trainer? = cancelled? && cancelled_by_id == trainer_id
 
   private
 

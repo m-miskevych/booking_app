@@ -6,6 +6,21 @@ module BookingsHelper
 
   def booking_status_label(booking) = t("bookings.status.#{booking.status}")
 
+  def cancelled_by_label(booking)
+    t("bookings.cancelled_by.#{booking.cancelled_by_trainer? ? 'trainer' : 'client'}")
+  end
+
+  # Cancellation is offered only while the start is strictly in the future (SPEC 18.2).
+  def cancellable?(booking) = booking.confirmed? && booking.starts_at > Time.current
+
+  # The late cancellation warning is shown to a client when fewer than 12 hours
+  # remain, or when the service required it (DESIGN.md 7.4).
+  def late_cancellation_warning?(booking, warning)
+    return true if warning == :late_cancellation
+
+    current_user.client? && booking.starts_at - Time.current < Bookings::Cancel::LATE_CANCELLATION_LIMIT
+  end
+
   def booking_summary_line(booking)
     "#{l(booking.starts_at, format: :date_only)}, #{calendar_time_range(booking.starts_at, booking.ends_at)}"
   end
