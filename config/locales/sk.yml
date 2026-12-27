@@ -9,11 +9,18 @@ sk:
       last_word_connector: " a "
   nav:
     calendar: "Kalendár"
+    clients: "Klienti"
     menu: "Menu"
     sign_out: "Odhlásiť sa"
     main: "Hlavná navigácia"
   flash:
     trainer_registered: "Účet bol vytvorený."
+    account_created: "Účet bol vytvorený."
+    client_created: "Klient bol pridaný."
+    client_updated: "Údaje klienta boli upravené."
+    client_activated: "Klient bol aktivovaný."
+    client_deactivated: "Klient bol deaktivovaný."
+    invitation_sent: "Pozvánka odoslaná."
   errors_pages:
     not_found:
       title: "Stránka sa nenašla"
@@ -66,13 +73,71 @@ sk:
       body: "Odkaz na obnovenie hesla je neplatný alebo jeho platnosť vypršala."
       request_new: "Požiadať o nový odkaz"
   mailers:
+    invitation:
+      greeting: "Dobrý deň, %{name},"
+      intro: "tréner %{trainer} vás pozýva do aplikácie %{app}. Vytvorte si účet a môžete si rezervovať tréningy."
+      button: "Vytvoriť účet"
+      validity: "Odkaz je platný do %{until}."
+      ignore: "Ak ste pozvánku nečakali, tento e-mail ignorujte."
     reset_password:
       greeting: "Dobrý deň, %{name},"
       intro: "dostali sme žiadosť o obnovenie hesla k vášmu účtu v aplikácii %{app}."
       button: "Nastaviť nové heslo"
       validity: "Odkaz je platný 15 minút."
       ignore: "Ak ste o obnovenie hesla nežiadali, tento e-mail ignorujte. Vaše heslo sa nezmení."
+  time:
+    formats:
+      local: "%-d. %-m. %Y, %H:%M"
+      date_only: "%-d. %-m. %Y"
+      time_only: "%H:%M"
+  invitation_states:
+    accepted: "Účet vytvorený"
+    not_sent: "Pozvánka neodoslaná"
+    valid: "Pozvánka odoslaná, platná do %{until}"
+    expired: "Pozvánka vypršala"
+  clients:
+    back: "Späť na klientov"
+    back_to_details: "Späť na detail klienta"
+    activity:
+      active: "Aktívny"
+      inactive: "Neaktívny"
+    index:
+      title: "Klienti"
+      add: "Pridať klienta"
+      empty: "Zatiaľ nemáte žiadnych klientov."
+    new:
+      title: "Nový klient"
+      submit: "Pridať klienta"
+    edit:
+      title: "Upraviť klienta"
+      submit: "Uložiť"
+    show:
+      email: "E-mail"
+      activity: "Stav"
+      invitation: "Pozvánka"
+      edit: "Upraviť"
+      send_invitation: "Poslať pozvánku"
+      resend_invitation: "Poslať pozvánku znova"
+      deactivate: "Deaktivovať"
+      activate: "Aktivovať"
+      affected_booking: "%{date}, %{start}–%{finish}, %{client}"
+  invitations:
+    edit:
+      title: "Vytvorenie účtu"
+      submit: "Vytvoriť účet"
+    unusable:
+      title: "Pozvánka nie je dostupná"
+      invalid: "Pozvánka je neplatná alebo jej platnosť vypršala. Kontaktujte svojho trénera."
+      deactivated: "Váš prístup bol deaktivovaný. Kontaktujte svojho trénera."
+      to_login: "Prejsť na prihlásenie"
   errors:
+    clients:
+      future_bookings: "Klienta nemožno deaktivovať, má budúce potvrdené rezervácie."
+    invitations:
+      client_inactive: "Pozvánku možno poslať iba aktívnemu klientovi."
+      already_completed: "Klient už má vytvorený účet."
+      invitation_still_valid: "Platná pozvánka už bola odoslaná."
+      email_delivery_failed: "Pozvánku sa nepodarilo odoslať. Skúste to znova neskôr."
     messages:
       blank: "nesmie byť prázdne"
       present: "musí byť prázdne"

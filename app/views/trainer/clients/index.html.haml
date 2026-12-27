@@ -1,0 +1,16 @@
+- content_for :title, t("clients.index.title")
+.mb-4.flex.items-center.justify-between.gap-3
+  %h1.text-2xl.font-bold= t("clients.index.title")
+  = link_to t("clients.index.add"), new_trainer_client_path, class: "rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+- if @clients.empty?
+  %p.text-gray-600= t("clients.index.empty")
+- else
+  %ul.divide-y.divide-gray-200.rounded-md.border.border-gray-200.bg-white
+    - @clients.each do |client|
+      %li
+        = link_to trainer_client_path(client), class: "block px-4 py-3 hover:bg-gray-50" do
+          .flex.items-center.justify-between.gap-2
+            %span.font-medium= client.name
+            %span.text-sm{ class: (client.active? ? "text-emerald-700" : "text-gray-500") }= t("clients.activity.#{client.active? ? 'active' : 'inactive'}")
+          %p.text-sm.text-gray-600= client.email
+          %p.text-sm.text-gray-600= invitation_state_label(client)

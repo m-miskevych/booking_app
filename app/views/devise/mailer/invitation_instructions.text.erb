@@ -1,0 +1,9 @@
+<%= t("mailers.invitation.greeting", name: @resource.name) %>
+
+<%= t("mailers.invitation.intro", trainer: @resource.invited_by&.name.to_s, app: t("app.name")) %>
+
+<%= t("mailers.invitation.button") %>: <%= accept_user_invitation_url(invitation_token: @token) %>
+
+<%= t("mailers.invitation.validity", until: l(@resource.invitation_expires_at, format: :local)) %>
+
+<%= t("mailers.invitation.ignore") %>

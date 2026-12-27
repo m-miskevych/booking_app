@@ -1,0 +1,4 @@
+- content_for :title, t("clients.edit.title")
+%h1.mb-4.text-2xl.font-bold= t("clients.edit.title")
+= render "form", client: @client, url: trainer_client_path(@client), submit: t("clients.edit.submit")
+%p.mt-4.text-sm= link_to t("clients.back_to_details"), trainer_client_path(@client), class: "text-emerald-700 underline"

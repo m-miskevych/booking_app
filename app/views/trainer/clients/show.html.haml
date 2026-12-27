@@ -1,0 +1,31 @@
+- content_for :title, @client.name
+%h1.mb-4.text-2xl.font-bold= @client.name
+- Array(@error_keys).each do |key|
+  %p.mb-4.rounded-md.bg-red-50.px-4.py-3.text-sm.text-red-800{ role: "alert" }= t("errors.#{key == :future_bookings ? 'clients' : 'invitations'}.#{key}")
+- if @affected_bookings.present?
+  %ul.mb-4.list-disc.pl-6.text-sm
+    - @affected_bookings.each do |booking|
+      %li= t("clients.show.affected_booking", date: l(booking.starts_at, format: :date_only), start: l(booking.starts_at, format: :time_only), finish: l(booking.ends_at, format: :time_only), client: @client.name)
+%dl.mb-6.space-y-3.rounded-md.border.border-gray-200.bg-white.p-4
+  %div
+    %dt.text-sm.text-gray-600= t("clients.show.email")
+    %dd= @client.email
+  %div
+    %dt.text-sm.text-gray-600= t("clients.show.activity")
+    %dd= t("clients.activity.#{@client.active? ? 'active' : 'inactive'}")
+  %div
+    %dt.text-sm.text-gray-600= t("clients.show.invitation")
+    %dd= invitation_state_label(@client)
+.flex.flex-wrap.gap-3
+  = link_to t("clients.show.edit"), edit_trainer_client_path(@client), class: "rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold hover:bg-gray-100"
+  - if @client.active? && !@client.completed?
+    - case @client.invitation_state
+    - when :not_sent
+      = button_to t("clients.show.send_invitation"), trainer_client_invitation_path(@client), method: :post, class: "rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+    - when :expired
+      = button_to t("clients.show.resend_invitation"), trainer_client_invitation_path(@client), method: :post, class: "rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+  - if @client.active?
+    = button_to t("clients.show.deactivate"), trainer_client_activation_path(@client), method: :patch, params: { active: "false" }, class: "rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold hover:bg-gray-100"
+  - else
+    = button_to t("clients.show.activate"), trainer_client_activation_path(@client), method: :patch, params: { active: "true" }, class: "rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold hover:bg-gray-100"
+%p.mt-6.text-sm= link_to t("clients.back"), trainer_clients_path, class: "text-emerald-700 underline"

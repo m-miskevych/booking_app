@@ -98,7 +98,10 @@ RSpec.describe "Role areas", type: :request do
   it "has no Devise Invitable or registration routes that are not planned (DESIGN.md 5.3, 6.2)" do
     paths = Rails.application.routes.routes.map { |r| "#{r.verb} #{r.path.spec}" }
 
-    expect(paths.grep(/invitation/)).to be_empty
+    # Step 4 adds exactly the two acceptance routes and the trainer's "send invitation" route.
+    expect(paths.grep(/invitation/).map { |p| p.sub("(.:format)", "") }).to contain_exactly(
+      "GET /users/invitation/accept", "PUT /users/invitation", "POST /trainer/clients/:client_id/invitation"
+    )
     expect(paths.grep(%r{users/sign_up|users/edit|users/cancel})).to be_empty
     expect(paths).to include(a_string_matching(%r{POST /trainers}))
   end

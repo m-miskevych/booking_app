@@ -1,0 +1,7 @@
+%p= t("mailers.invitation.greeting", name: @resource.name)
+%p= t("mailers.invitation.intro", trainer: @resource.invited_by&.name.to_s, app: t("app.name"))
+%p
+  = link_to t("mailers.invitation.button"), accept_user_invitation_url(invitation_token: @token),
+    style: "display:inline-block;padding:12px 20px;background:#059669;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold;"
+%p= t("mailers.invitation.validity", until: l(@resource.invitation_expires_at, format: :local))
+%p= t("mailers.invitation.ignore")
