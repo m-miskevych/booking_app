@@ -1,0 +1,31 @@
+#!/usr/bin/env ruby
+# Prepares the project (DESIGN.md 3.3). Safe to run repeatedly: it never deletes
+# data, overwrites .env, starts servers, or creates demo accounts.
+require "fileutils"
+
+APP_ROOT = File.expand_path("..", __dir__)
+
+def system!(*args, **opts)
+  system(*args, exception: true, **opts)
+end
+
+FileUtils.chdir APP_ROOT do
+  puts "== Checking .env =="
+  unless File.exist?(".env")
+    abort "Missing .env. Run: cp .env.example .env (then fill in values) and run bin/setup again."
+  end
+
+  puts "\n== Installing dependencies =="
+  system("bundle check") || system!("bundle install")
+
+  puts "\n== Preparing development database =="
+  system! "bin/rails db:prepare"
+
+  puts "\n== Preparing test database =="
+  system!({ "RAILS_ENV" => "test" }, "bin/rails db:prepare")
+
+  puts "\n== Building Tailwind CSS =="
+  system! "bin/rails tailwindcss:build"
+
+  puts "\nDone. Start the app with bin/dev."
+end

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Full verification for agents and CI (DESIGN.md 8.2). Stops at the first failure.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+RAILS_ENV=test bin/rails db:prepare
+RAILS_ENV=test bin/rails tailwindcss:build
+bundle exec rubocop
+bundle exec haml-lint app/views
+RAILS_ENV=test bin/rails zeitwerk:check
+bundle exec brakeman --no-pager --quiet
+bundle exec bundler-audit check --update
+bundle exec rspec
+RAILS_ENV=production SECRET_KEY_BASE_DUMMY=1 bin/rails assets:precompile
+bin/rails assets:clobber

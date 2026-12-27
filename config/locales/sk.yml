@@ -1,0 +1,8 @@
+sk:
+  app:
+    name: "Rezervácie tréningov"
+    short_name: "Tréningy"
+  pages:
+    home:
+      smoke_waiting: "Načítava sa…"
+      smoke_ready: "Aplikácia je pripravená."

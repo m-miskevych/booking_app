@@ -1,0 +1,21 @@
+# Omakase Ruby styling for Rails
+inherit_gem: { rubocop-rails-omakase: rubocop.yml }
+
+plugins:
+  - rubocop-rspec
+
+AllCops:
+  NewCops: disable
+  SuggestExtensions: false
+
+# rubocop-rspec is enabled only for the cops listed here, so the omakase
+# style stays the baseline.
+RSpec:
+  Enabled: false
+
+RSpec/Focus:
+  Enabled: true
+RSpec/Pending:
+  Enabled: true
+RSpec/SkipBlockInsideExample:
+  Enabled: true
