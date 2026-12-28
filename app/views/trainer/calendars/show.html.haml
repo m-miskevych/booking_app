@@ -5,15 +5,17 @@
   step = @view == "week" ? 7 : 1
   label = @view == "week" ? "#{l(@days.first, format: :date_only)} – #{l(@days.last, format: :date_only)}" : l(@date, format: :date_only)
 %h1.mb-4.text-2xl.font-bold= t("calendars.trainer.title")
-%div{ data: { calendar: @view, view_chosen: @view_chosen.to_s } }
+%div{ data: { controller: "calendar-view", calendar: @view, view_chosen: @view_chosen.to_s, calendar_view_week_url_value: trainer_calendar_path(calendar_link_params(date: @date, view: "week")) } }
   .mb-4.flex.flex-wrap.items-center.justify-between.gap-3
     %nav.flex.gap-2{ "aria-label": t("calendars.trainer.view_switch") }
       - { "day" => t("calendars.trainer.view_day"), "week" => t("calendars.trainer.view_week") }.each do |view, text|
         = link_to text, trainer_calendar_path(calendar_link_params(date: @date, view: view)), "aria-current": (@view == view ? "page" : nil),
           class: "rounded-md border px-3 py-2 text-sm font-medium #{@view == view ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-gray-300 hover:bg-gray-100'}"
-    .flex.gap-2
-      = link_to t("calendars.trainer.add_availability"), new_trainer_availability_range_path(date: @date.iso8601), class: "rounded-md bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
-      = link_to t("calendars.trainer.add_booking"), new_trainer_booking_path(date: @date.iso8601), class: "rounded-md bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+    %details.relative{ data: { kind: "add-menu" } }
+      %summary.cursor-pointer.list-none.rounded-md.bg-emerald-600.px-3.py-2.text-sm.font-semibold.text-white.hover:bg-emerald-700= t("calendars.trainer.add")
+      .absolute.right-0.z-20.mt-1.w-44.rounded-md.border.border-gray-200.bg-white.p-2.shadow-md{ role: "menu", "aria-label": t("calendars.trainer.add_menu") }
+        = link_to t("calendars.trainer.add_availability"), new_trainer_availability_range_path(date: @date.iso8601), role: "menuitem", class: "block rounded px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
+        = link_to t("calendars.trainer.add_booking"), new_trainer_booking_path(date: @date.iso8601), role: "menuitem", class: "block rounded px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
   .mb-4.flex.items-center.justify-between.gap-2
     = link_to t("calendars.previous"), trainer_calendar_path(calendar_link_params(date: @date - step, view: @view)), class: "rounded-md border border-gray-300 px-3 py-2 text-sm hover:bg-gray-100"
     .text-center

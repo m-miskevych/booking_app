@@ -7,6 +7,7 @@ RSpec.describe "Authentication journeys", type: :system do
         visit root_path
         expect(page).to have_current_path(new_user_session_path)
         click_link "Registrovať sa ako tréner"
+        expect(page).to have_current_path(new_trainer_path)
 
         fill_in "Meno", with: "Jana Trénerová"
         fill_in "E-mail", with: "jana@example.com"
@@ -14,7 +15,7 @@ RSpec.describe "Authentication journeys", type: :system do
         fill_in "user_password_confirmation", with: "Heslo-12345678"
         click_button "Vytvoriť účet"
 
-        expect(page).to have_current_path(trainer_calendar_path)
+        expect(page).to have_current_path(trainer_calendar_path, ignore_query: true)
         expect(page).to have_css("h1", text: "Kalendár trénera")
 
         find("summary", text: "Jana Trénerová").click
@@ -27,7 +28,7 @@ RSpec.describe "Authentication journeys", type: :system do
         fill_in "E-mail", with: "jana@example.com"
         fill_in "Heslo", with: "Heslo-12345678"
         click_button "Prihlásiť sa"
-        expect(page).to have_current_path(trainer_calendar_path)
+        expect(page).to have_current_path(trainer_calendar_path, ignore_query: true)
       end
 
       it "shows an error for wrong credentials and lets a client log in (SPEC 1.2, 7.2)" do

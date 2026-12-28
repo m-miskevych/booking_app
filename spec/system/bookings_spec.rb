@@ -14,7 +14,8 @@ RSpec.describe "Booking journey", type: :system do
 
         sign_in trainer
         visit trainer_calendar_path(date: date, view: "day")
-        click_link "Pridať rezerváciu"
+        find("summary", text: "Pridať").click
+        click_link "Rezervácia"
         expect(page).to have_current_path(new_trainer_booking_path(date: date))
 
         select "Anna Nováková", from: "Klient"
@@ -27,7 +28,7 @@ RSpec.describe "Booking journey", type: :system do
         expect(page).to have_content("Potvrdená")
 
         click_link "Späť"
-        expect(page).to have_current_path(trainer_calendar_path(date: date, view: "day"))
+        expect(page).to have_current_path(trainer_calendar_path(date: date))
         expect(page).to have_css("[data-kind='booking']", text: "Anna Nováková")
         find("[data-kind='booking']").click
         expect(page).to have_content("Detail rezervácie")

@@ -13,6 +13,7 @@ module Trainer
         redirect_to trainer_booking_path(@booking, return_to: @back_path), status: :see_other,
           notice: t("flash.late_cancellation_removed")
       else
+        @booking = result.record || @booking # the current state, not the one loaded before the lock
         @errors = result.errors
         render "trainer/bookings/show", status: :unprocessable_entity
       end

@@ -8,9 +8,18 @@ module ReturnNavigation
   def safe_return_path(value)
     prefix = current_user.trainer? ? "/trainer/" : "/client/"
     return default_return_path unless value.is_a?(String) && value.start_with?(prefix)
-    return default_return_path if value.match?(/[\\\u0000-\u001f\u007f]/) || value.split("?").first.split("/").include?("..")
+    return default_return_path if value.match?(/[\\\u0000-\u001f\u007f]/) || dot_segments?(value)
 
     value
+  end
+
+  # Path segments of "." or ".." are rejected also when percent-encoded (`%2e%2e`),
+  # and when the encoding hides a backslash or a control character.
+  def dot_segments?(value)
+    decoded = CGI.unescape(value.split(/[?#]/).first.to_s.gsub("+", "%2B"))
+    return true if decoded.match?(/[\\\u0000-\u001f\u007f]/)
+
+    decoded.split("/").any? { |segment| [ ".", ".." ].include?(segment) }
   end
 
   def default_return_path

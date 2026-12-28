@@ -56,8 +56,10 @@ sk:
       view_switch: "Zobrazenie kalendára"
       view_day: "Deň"
       view_week: "Týždeň"
-      add_availability: "Pridať dostupnosť"
-      add_booking: "Pridať rezerváciu"
+      add: "Pridať"
+      add_menu: "Čo chcete pridať"
+      add_availability: "Dostupnosť"
+      add_booking: "Rezervácia"
     client:
       title: "Kalendár"
       date: "Dátum"
@@ -252,6 +254,8 @@ sk:
       client_not_bookable: "Pre tohto klienta nemožno vytvoriť rezerváciu."
       not_available: "Tento termín už nie je dostupný."
       time_taken: "Tento termín už nie je dostupný."
+    bookings_cancellation:
+      start_in_past: "Rezerváciu už nemožno zrušiť, tréning sa už začal."
     availability:
       blank: "Toto pole je povinné."
       invalid_date: "Dátum nie je platný."

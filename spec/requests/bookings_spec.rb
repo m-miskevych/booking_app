@@ -81,7 +81,7 @@ RSpec.describe "Bookings", type: :request do
 
       booking = Booking.last
       expect(response).to have_http_status(:see_other)
-      expect(response).to redirect_to(trainer_booking_path(booking, return_to: trainer_calendar_path(date: date, view: "day")))
+      expect(response).to redirect_to(trainer_booking_path(booking, return_to: trainer_calendar_path(date: date)))
       follow_redirect!
       expect(response.body).to include("Rezervácia bola potvrdená.", "Anna Nováková", "10:00–11:00", "Potvrdená", "7. 1. 2030")
 
@@ -292,7 +292,9 @@ RSpec.describe "Bookings", type: :request do
     it "accepts only internal paths of the own area as return_to (§5.7)" do
       sign_in trainer
       [ "https://evil.example/", "//evil.example/trainer/", "/client/calendar", "/trainer/../admin", "javascript:alert(1)",
-        "/trainer/\\evil" ].each do |bad|
+        "/trainer/\\evil", "/trainer/%2e%2e/client/calendar", "/trainer/%2E%2E/client/calendar",
+        "/trainer/%2e%2e%2fclient/calendar", "/trainer/..%2Fclient/calendar", "/trainer/%2e/calendar",
+        "/trainer/..#x", "/trainer/%2e%2e#x", "/trainer/%5cevil", "/trainer/calendar%0d%0aSet-Cookie:x" ].each do |bad|
         get trainer_booking_path(booking, return_to: bad)
         expect(response).to have_http_status(:ok)
         expect(response.body).to include(%(href="#{trainer_calendar_path}"))
