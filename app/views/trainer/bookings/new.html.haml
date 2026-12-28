@@ -26,4 +26,4 @@
       #{t("bookings.session_end")}:
       %span{ data: { session_end_target: "output" } }= session_end_for(@values[:start_time])
   = submit_tag t("bookings.new.submit"), class: "w-full rounded-md bg-emerald-600 px-4 py-3 text-base font-semibold text-white hover:bg-emerald-700"
-%p.mt-4.text-sm= link_to t("availability.back"), trainer_calendar_path(date: (TimeInput.date_or_nil(@values[:date]) || Time.zone.today).iso8601, view: "day"), class: "text-emerald-700 underline"
+%p.mt-4.text-sm= link_to t("availability.back"), trainer_calendar_path(date: (TimeInput.date_or_nil(@values[:date]) || Time.zone.today).iso8601), class: "text-emerald-700 underline"

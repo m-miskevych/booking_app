@@ -19,7 +19,7 @@ module Trainer
       result = Bookings::Create.call(actor: current_user, client_id: scalar_param(:client_id),
         date: scalar_param(:date), start_time: scalar_param(:start_time))
       if result.success?
-        return_to = trainer_calendar_path(date: scalar_param(:date), view: "day")
+        return_to = trainer_calendar_path(date: scalar_param(:date))
         redirect_to trainer_booking_path(result.record, return_to: return_to), status: :see_other,
           notice: t("flash.booking_confirmed")
       else

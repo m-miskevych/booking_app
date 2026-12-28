@@ -191,6 +191,17 @@ RSpec.describe Bookings::Create do
       expect(Booking.count).to eq(0)
     end
 
+    it "rejects a client that is active in memory but already deactivated in the database (R2)" do
+      stale_actor = User.find(client.id)
+      expect(stale_actor).to be_active
+      client.update!(active: false)
+
+      result = as_client(actor: stale_actor)
+      expect(result).to be_invalid
+      expect(result.errors).to eq(base: [ :client_not_bookable ])
+      expect(Booking.count).to eq(0)
+    end
+
     it "keeps availability untouched" do
       expect { as_client }.not_to change(AvailabilityRange, :count)
     end

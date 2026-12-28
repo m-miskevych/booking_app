@@ -242,6 +242,36 @@ RSpec.describe "Availability and calendars", type: :request do
       expect(response).to have_http_status(:bad_request)
     end
 
+    it "remembers the last valid view and treats it as chosen; logout forgets it (§6.6)" do
+      get trainer_calendar_path(date: date)
+      expect(response.body).to include('data-view-chosen="false"', 'data-calendar="day"')
+
+      get trainer_calendar_path(date: date, view: "week")
+      get trainer_calendar_path(date: date)
+      expect(response.body).to include('data-view-chosen="true"', 'data-calendar="week"')
+      get trainer_calendar_path(date: date, view: "month")
+      expect(response.body).to include('data-view-chosen="true"', 'data-calendar="week"')
+
+      get trainer_calendar_path(date: date, view: "day")
+      get trainer_calendar_path
+      expect(response.body).to include('data-view-chosen="true"', 'data-calendar="day"')
+
+      delete destroy_user_session_path
+      sign_in trainer
+      get trainer_calendar_path
+      expect(response.body).to include('data-view-chosen="false"', 'data-calendar="day"')
+    end
+
+    %w[week day].each do |view|
+      it "keeps the #{view} view and shows the flash after saving availability" do
+        get trainer_calendar_path(date: date, view: view)
+        post trainer_availability_ranges_path, params: { date: date, start_time: "08:00", end_time: "12:00" }
+        follow_redirect!
+
+        expect(response.body).to include("Dostupnosť bola uložená.", %(data-calendar="#{view}"), 'data-view-chosen="true"')
+      end
+    end
+
     it "shows past dates, with elapsed availability visible but not editable" do
       past = range_for(trainer, date, "08:00", "12:00")
       travel_to local(date, "13:00")
@@ -254,7 +284,7 @@ RSpec.describe "Availability and calendars", type: :request do
     it "links open availability to its edit form" do
       open = range_for(trainer, date, "08:00", "12:00")
       get trainer_calendar_path(date: date, view: "day")
-      expect(response.body).to include(edit_trainer_availability_range_path(open), "Pridať dostupnosť")
+      expect(response.body).to include(edit_trainer_availability_range_path(open), "Pridať", "Dostupnosť", "Rezervácia")
     end
 
     it "shows times in Europe/Bratislava on a summer date" do

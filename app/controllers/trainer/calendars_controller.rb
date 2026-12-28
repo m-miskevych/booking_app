@@ -7,13 +7,30 @@ module Trainer
 
     def show
       @date = TimeInput.date_or_nil(scalar_param(:date)) || Time.zone.today
-      @view = VIEWS.include?(scalar_param(:view)) ? scalar_param(:view) : "day"
-      @view_chosen = VIEWS.include?(scalar_param(:view))
+      resolve_view
       @days = @view == "week" ? week_days : [ @date ]
       load_entries
     end
 
     private
+
+    # Remembered view (DESIGN.md 6.6): a valid `view` is stored in the session; without one the
+    # stored view is used and counts as chosen. With none stored, the day view is rendered as
+    # "not chosen" and the calendar_view controller decides.
+    def resolve_view
+      requested = scalar_param(:view)
+      if VIEWS.include?(requested)
+        session[:calendar_view] = requested
+        @view = requested
+        @view_chosen = true
+      elsif VIEWS.include?(session[:calendar_view])
+        @view = session[:calendar_view]
+        @view_chosen = true
+      else
+        @view = "day"
+        @view_chosen = false
+      end
+    end
 
     def week_days
       monday = @date.beginning_of_week(:monday)

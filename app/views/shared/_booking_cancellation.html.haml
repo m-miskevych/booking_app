@@ -1,6 +1,6 @@
 -# locals: booking, back_path, errors (service error keys or nil), warning (:late_cancellation or nil)
 - Array(errors && errors[:base]).each do |key|
-  %p.mb-4.rounded-md.bg-red-50.px-4.py-3.text-sm.text-red-800{ role: "alert" }= t("errors.bookings.#{key}")
+  %p.mb-4.rounded-md.bg-red-50.px-4.py-3.text-sm.text-red-800{ role: "alert" }= t("errors.bookings_cancellation.#{key}", default: :"errors.bookings.#{key}")
 - if booking.cancelled?
   %dl.mb-6.space-y-3.rounded-md.border.border-gray-200.bg-white.p-4{ data: { kind: "cancellation" } }
     %div

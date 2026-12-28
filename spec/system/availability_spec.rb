@@ -12,7 +12,8 @@ RSpec.describe "Availability journey", type: :system do
         sign_in trainer
 
         visit trainer_calendar_path(date: date, view: "day")
-        click_link "Pridať dostupnosť"
+        find("summary", text: "Pridať").click
+        click_link "Dostupnosť"
         expect(page).to have_current_path(new_trainer_availability_range_path(date: date))
 
         select "08:00", from: "Začiatok"

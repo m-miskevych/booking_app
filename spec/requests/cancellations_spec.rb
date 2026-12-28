@@ -68,7 +68,8 @@ RSpec.describe "Cancellations", type: :request do
 
       patch booking_cancellation_path(booking)
       expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include("Začiatok tréningu musí byť v budúcnosti.")
+      expect(response.body).to include("Rezerváciu už nemožno zrušiť, tréning sa už začal.")
+      expect(response.body).not_to include("Začiatok tréningu musí byť v budúcnosti.")
       expect(booking.reload.status).to eq("confirmed")
     end
 
@@ -228,6 +229,21 @@ RSpec.describe "Cancellations", type: :request do
       expect(response.body).not_to include("Neskoré zrušenie")
       get client_booking_path(marked)
       expect(response.body).not_to include("Neskoré zrušenie")
+    end
+
+    it "renders the current state, not the stale one, when the marker removal fails" do
+      sign_in trainer
+      allow(Bookings::RemoveLateCancellation).to receive(:call).and_wrap_original do |original, **args|
+        Booking.find(marked.id).update!(late_cancellation: false) # removed meanwhile, after the controller loaded it
+        original.call(**args)
+      end
+
+      delete trainer_booking_late_cancellation_path(marked, return_to: trainer_cancellations_path)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Rezervácia nemá označenie „Neskoré zrušenie“.", "Zrušená")
+      expect(response.body).not_to include("Odstrániť označenie")
+      expect(response.body).not_to include("data-kind=\"late-marker\"")
     end
 
     it "rejects the client with 403, a trainer of another client with 404, and a visitor with a redirect" do
