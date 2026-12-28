@@ -733,6 +733,10 @@ Turbo is used for navigation and for replacing the form or the available-times f
 
 **Trainer calendar view.** The server cannot know the screen width, so a missing or invalid `view` is rendered as the day view and the page is marked as "view not chosen" (a `data-*` attribute). On such a page the `calendar_view` controller checks `window.matchMedia("(min-width: 768px)")`; on a wide screen it calls `Turbo.visit` with the same URL plus `view=week` and `action: "replace"` (no extra history entry). A valid `view` is never changed by the controller. Without JavaScript the day view stays. All calendar links (arrows, "Dnes", "Deň / Týždeň", `return_to`) always carry `view`, so the chosen view is kept.
 
+**Remembered view.** When the trainer calendar is rendered with a valid `view`, the server stores it in the session. When `view` is missing or invalid, the server uses the stored view; only when none is stored does it render the day view marked as "view not chosen" and leave the choice to the `calendar_view` controller. A stored view counts as chosen, so the controller does not change it. Logging out forgets the stored view.
+
+**Redirects into the calendar.** Redirects and "Späť" links from the availability and booking forms to the trainer calendar do not carry `view`, so the last view and the flash message are both kept. On the first calendar visit after login or registration on a wide screen, the flash message may be lost when the controller switches to the week view; this is accepted.
+
 `return_to` is accepted only if it is a relative path of the actor's own area (§5.7). Links from a calendar, tab, or the trainer's cancellations overview pass their current URL as `return_to`, so "Späť" restores the same date, view, tab, or overview (SPEC 4.2, 10.2).
 
 ### 6.7 Emails
