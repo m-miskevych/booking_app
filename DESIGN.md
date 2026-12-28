@@ -109,7 +109,7 @@ Rails (single Puma process)
 
 ### 2.4 Global Conventions
 
-- **Language:** the only user-facing locale is `sk`. All text (screens, validations, errors, statuses, emails, Stimulus text) lives in `config/locales/` (`sk.yml`, `devise.sk.yml`, `devise_invitable.sk.yml`). No hard-coded Slovak strings in HAML, Ruby, or JavaScript. Stimulus receives translated text from the server through `data-*` attributes. The only exception are the static error pages in `public/` (§6.4).
+- **Language:** the only user-facing locale is `sk`. All text (screens, validations, errors, statuses, emails, Stimulus text) lives in `config/locales/` (`sk.yml`, `devise.sk.yml`, `devise_invitable.sk.yml`). No hard-coded Slovak strings in HAML, Ruby, or JavaScript. Stimulus receives translated text from the server through `data-*` attributes. The only exceptions are the static error pages in `public/` (§6.4) and the static offline page `public/offline.html` (§7.11, step 9).
 - **Time:** `config.time_zone = "Europe/Bratislava"`. The database stores UTC (`timestamp(6) without time zone`). Dates in forms use `YYYY-MM-DD`, times use `HH:MM`. Displayed format: `d. M. yyyy` and `HH:MM`, for example `3. 12. 2026, 10:30–11:30`.
 - **Visual identity (D13):** application name "Rezervácie tréningov", short name "Tréningy"; one accent color (Tailwind `emerald-600`) on neutral grays; app icon is a simple generated square with the letter "T" in the accent color.
 - **Status labels (Slovak):** booking "Potvrdená" / "Zrušená"; marker "Neskoré zrušenie"; client "Aktívny" / "Neaktívny"; invitation states in §4.6.
@@ -680,7 +680,7 @@ Turbo is used for navigation and for replacing the form or the available-times f
 
 **Error pages.**
 
-- Errors not handled by the application are shown by the default Rails mechanism (`ActionDispatch::PublicExceptions`) from static Slovak files: `public/400.html`, `404.html`, `406.html`, `422.html`, `500.html`, and `406-unsupported-browser.html`. Each has `lang="sk"`, inline styles, and no dependency on the application or the database. They are the only exception to the rule that texts live in `config/locales/` (§2.4).
+- Errors not handled by the application are shown by the default Rails mechanism (`ActionDispatch::PublicExceptions`) from static Slovak files: `public/400.html`, `404.html`, `406.html`, `422.html`, `500.html`, and `406-unsupported-browser.html`. Each has `lang="sk"`, inline styles, and no dependency on the application or the database. Together with `public/offline.html` (§7.11) they are the only exceptions to the rule that texts live in `config/locales/` (§2.4).
 - No custom `exceptions_app`, no `ErrorsController`, and no `/404` or `/422` routes are used.
 - `403` (wrong role area), `404` for a record outside scope, and `429` (rate limit) are still rendered by the application inside its layout.
 - For formats other than HTML the default Rails behavior applies with the correct status code; for example, an unknown URL requested as JSON returns `404`, not `500`.
@@ -1197,8 +1197,11 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
 
 - **Depends on:** step 8.
 - **Scope:** manifest, icons, service worker, offline page, `force_ssl` in production (§7.11); tunnel support for phone testing: `.trycloudflare.com` in development hosts and the README section (§3.4).
+  - The unused default files in `app/views/pwa/` generated in step 1 are removed.
+  - `public/offline.html` is a static Slovak file with `lang="sk"` and its own inline styles, with no dependency on the application or the database. It is the same exception to §2.4 as the static error pages in §6.4.
+  - Phone installation through the tunnel (§3.4) is done by the owner after the verifier's `PASS` and before merging. The implementer and the verifier list it as a check for the owner; the verifier does not return `FAIL` only because it has not been done yet. The result, with any platform limits, is recorded in the pull-request description.
 - **SPEC coverage:** PWA and Internet Connection constraints.
-- **Done when:** automated tests check manifest content, service-worker cache rules, and the offline page; the owner installs the app through the tunnel (§3.4) on one Android and one iOS device and the result, with any platform limits, is recorded in the report; `bin/check` passes.
+- **Done when:** automated tests check manifest content, service-worker cache rules, and the offline page; `bin/check` passes; after `PASS` and before merging, the owner installs the app through the tunnel (§3.4) on one Android and one iOS device and the result, with any platform limits, is recorded in the pull-request description.
 
 ### Step 10 — Production Readiness and Final Acceptance
 
