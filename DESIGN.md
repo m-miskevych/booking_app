@@ -703,7 +703,7 @@ Turbo is used for navigation and for replacing the form or the available-times f
 |---|---|
 | Registration | Name, email, password, password confirmation, password hints. Button "Vytvoriť účet". Reached from login via "Registrovať sa ako tréner". Success: logged in, calendar opens. |
 | Login (shared) | Email, password, link "Zabudnuté heslo", link "Registrovať sa ako tréner". |
-| Calendar | Title, switch "Deň / Týždeň", date with arrows and "Dnes". Hour axis on the left, one column per day. Availability as shaded ranges; confirmed bookings as blocks with client name and start–end time, visually distinct from free availability. Button "Pridať" → "Dostupnosť" or "Rezervácia". Clicking availability opens its edit form; clicking a booking opens its details. Default view: day on mobile (< 768 px), week on wider screens, chosen by the `calendar_view` controller (§6.6). Cancelled bookings are not shown. |
+| Calendar | Title, switch "Deň / Týždeň", date with arrows and "Dnes". Hour axis on the left (6:00–22:00 by default, widened when needed, §7.8), one column per day. Availability as shaded ranges; confirmed bookings as blocks with client name and start–end time, visually distinct from free availability. Button "Pridať" → "Dostupnosť" or "Rezervácia". Clicking availability opens its edit form; clicking a booking opens its details. Default view: day on mobile (< 768 px), week on wider screens, chosen by the `calendar_view` controller (§6.6). Cancelled bookings are not shown. |
 | Client list | Own clients with name, email, "Aktívny"/"Neaktívny", invitation/account state. Button "Pridať klienta". |
 | Client details | Name, email, activity, invitation state (§4.6) with expiry. Actions: "Upraviť", "Poslať pozvánku" (not sent), "Poslať pozvánku znova" (expired), "Deaktivovať"/"Aktivovať". Tabs "Naplánované", "Minulé", "Zrušené" (§7.6). |
 | Cancelled bookings | Title "Zrušené rezervácie". Cancelled bookings of all own clients (§7.6): client name, original date and start–end, who cancelled, cancellation date, marker "Neskoré zrušenie". Selecting a row opens the booking details, where the marker can be removed. Empty: "Žiadne zrušené rezervácie." |
@@ -887,6 +887,8 @@ Trainer assignment and history never change.
 ### 7.8 Trainer Calendar Query
 
 For the selected date (day view) or the Monday–Sunday week containing it (week view), load the trainer's availability ranges and **confirmed** bookings intersecting those days, including bookings outside availability. Elapsed availability stays visible but its edit actions are hidden. Booking blocks show client name and start–end time.
+
+**Hour axis.** The axis shows 6:00–22:00 local time by default. If an availability range or confirmed booking on a displayed day reaches outside that range, the axis is widened to the nearest whole hour (start rounded down, end rounded up) so the entry is fully visible; at most it covers the whole day 0:00–24:00. In the week view all seven days share one axis computed from all displayed days. An entry crossing midnight is still drawn on both days, and each part widens the axis of the day it lies on. One hour is 3rem high, so the column height follows the number of hours; hour labels, grid lines, and blocks are all positioned from the same range. The axis is presentation only: form time options and booking rules are unchanged.
 
 ### 7.9 Concurrency
 
