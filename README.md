@@ -1,24 +1,24 @@
 # Rezervácie tréningov
 
-Rezervačná aplikácia pre osobného trénera a jeho pozvaných klientov. Tréner spravuje klientov a dostupnosť, klienti si rezervujú 60-minútové tréningy, ktoré sú potvrdené okamžite.
+A booking app for a personal trainer and their invited clients. The trainer manages clients and availability; clients book 60-minute training sessions that are confirmed immediately. The app's user interface is in Slovak.
 
-Ruby on Rails 8.1, PostgreSQL 18, HAML, Turbo, Stimulus, Tailwind CSS, PWA. Dokumenty: `project.md` (zadanie), `SPEC.MD` (správanie), `DESIGN.md` (technické rozhodnutia a kroky).
+Ruby on Rails 8.1, PostgreSQL 18, HAML, Turbo, Stimulus, Tailwind CSS, PWA. Documents: `project.md` (brief), `SPEC.MD` (behavior), `DESIGN.md` (technical decisions and steps).
 
-## Inštalácia a spustenie
+## Installation and Running
 
-Všetky príkazy sa spúšťajú v koreňovom priečinku projektu.
+Run all commands from the repository root.
 
-### 1. Čo treba mať nainštalované
+### 1. Prerequisites
 
-**Ruby** vo verzii zo súboru `.ruby-version` (teraz `4.0.10`). Príklad cez [rbenv](https://github.com/rbenv/rbenv), ktorý verziu z `.ruby-version` použije automaticky:
+**Ruby** in the version from `.ruby-version` (currently `4.0.10`). Example with [rbenv](https://github.com/rbenv/rbenv), which picks up the version from `.ruby-version` automatically:
 
 ```bash
 rbenv install 4.0.10
 ```
 
-Ak rbenv verziu `4.0.10` nepozná, aktualizujte ruby-build (napríklad `brew upgrade ruby-build`) a príkaz zopakujte. Verziu overíte v priečinku projektu počas inštalácie (časť 2).
+If rbenv does not know version `4.0.10`, update ruby-build (for example `brew upgrade ruby-build`) and run the command again. You check the version in the project folder during installation (part 2).
 
-**PostgreSQL 18**, ktorý beží, s dostupným rozšírením `btree_gist` (na niektorých systémoch je súčasťou balíka `postgresql-contrib`). Overenie verzie, behu servera a rozšírenia:
+**PostgreSQL 18**, running, with the `btree_gist` extension available (on some systems it is part of the `postgresql-contrib` package). Check the version, that the server is running, and the extension:
 
 ```bash
 psql --version
@@ -26,9 +26,9 @@ pg_isready
 psql -d postgres -c "SELECT name FROM pg_available_extensions WHERE name = 'btree_gist';"
 ```
 
-`pg_isready` má vypísať `accepting connections` a posledný príkaz jeden riadok `btree_gist`.
+`pg_isready` should print `accepting connections`, and the last command one row `btree_gist`.
 
-**Google Chrome** – iba pre systémové testy (bežia bez okna, headless). Na spustenie aplikácie netreba. Overenie:
+**Google Chrome** – only for system tests (they run without a window, headless). It is not needed to run the app. Check:
 
 ```bash
 # macOS
@@ -37,16 +37,16 @@ psql -d postgres -c "SELECT name FROM pg_available_extensions WHERE name = 'btre
 google-chrome --version
 ```
 
-**`cloudflared`** – iba na testovanie na telefónoch, pozri [Testovanie na mobile](#testovanie-na-mobile).
+**`cloudflared`** – only for testing on phones, see [Testing on Phones](#testing-on-phones).
 
-### 2. Inštalácia
+### 2. Installation
 
 ```bash
 git clone https://github.com/m-miskevych/booking_app.git
 cd booking_app
 ```
 
-Overte verziu Ruby (musí vypísať `4.0.10`):
+Check the Ruby version (it must print `4.0.10`):
 
 ```bash
 ruby -v
@@ -57,111 +57,111 @@ cp .env.example .env
 bin/setup
 ```
 
-`cp .env.example .env` spúšťajte iba vtedy, ak `.env` ešte neexistuje. Súbor `.env` sa nikdy necommituje.
+Run `cp .env.example .env` only if `.env` does not exist yet. `.env` is never committed.
 
 `bin/setup`:
 
-- skontroluje, že existuje `.env` (ak chýba, skončí),
-- nainštaluje gemy (`bundle install`),
-- pripraví vývojovú a testovaciu databázu (`booking_app_development`, `booking_app_test`) vrátane rozšírenia `btree_gist`,
-- zostaví Tailwind CSS.
+- checks that `.env` exists (stops if it is missing),
+- installs gems (`bundle install`),
+- prepares the development and test databases (`booking_app_development`, `booking_app_test`), including the `btree_gist` extension,
+- builds Tailwind CSS.
 
-Dá sa spúšťať opakovane bez straty dát. Nespúšťa servery, neprepíše `.env`, nemaže dáta a nevytvára ukážkové účty.
+It can be run repeatedly without data loss. It does not start servers, overwrite `.env`, delete data, or create demo accounts.
 
-**Pripojenie k databáze.** V `.env` sú `DB_HOST`, `DB_PORT`, `DB_USERNAME` a `DB_PASSWORD` predvolene prázdne. Vtedy sa aplikácia pripojí cez lokálny socket PostgreSQL pod menom používateľa systému (toho, kto spúšťa príkazy). Ak váš PostgreSQL vyžaduje meno a heslo, vyplňte ich v `.env`, napríklad:
+**Database connection.** `DB_HOST`, `DB_PORT`, `DB_USERNAME` and `DB_PASSWORD` in `.env` are empty by default. The app then connects through the local PostgreSQL socket as the operating system user (the one running the commands). If your PostgreSQL requires a username and password, fill them in `.env`, for example:
 
 ```bash
 DB_HOST=localhost
 DB_PORT=5432
-DB_USERNAME=meno_v_postgresql
-DB_PASSWORD=heslo
+DB_USERNAME=postgresql_user
+DB_PASSWORD=password
 ```
 
-Potom znova spustite `bin/setup`. Ostatné hodnoty v `.env` pre lokálny vývoj netreba meniť (`APP_HOST=localhost:3000`, `APP_PROTOCOL=http`; premenné `SMTP_*` sú iba pre produkciu).
+Then run `bin/setup` again. The other values in `.env` do not need to change for local development (`APP_HOST=localhost:3000`, `APP_PROTOCOL=http`; the `SMTP_*` variables are for production only).
 
-### 3. Ukážkové dáta
+### 3. Demo data
 
 ```bash
 bin/rails demo:seed
 ```
 
-Funguje iba vo vývojovom prostredí, neposiela e-maily a dá sa spustiť opakovane bez duplikátov (opakované spustenie ponechá existujúce dáta). Vytvorí:
+Works in development only, sends no email, and can be run repeatedly without duplicates (a repeated run keeps the existing data). It creates:
 
-- trénera a päť klientov (účty v tabuľke nižšie),
-- dostupnosť trénera 8:00 – 16:00 na najbližších 7 dní,
-- potvrdené a zrušené rezervácie, jedna z nich s označením „Neskoré zrušenie“.
+- a trainer and five clients (accounts in the table below),
+- trainer availability 8:00 – 16:00 for the next 7 days,
+- confirmed and cancelled bookings, one of them with the "Neskoré zrušenie" (late cancellation) marker.
 
-### 4. Spustenie
+### 4. Running
 
 ```bash
 bin/dev
 ```
 
-Potom otvorte <http://localhost:3000>. `bin/dev` spustí webový server a priebežné zostavovanie Tailwind CSS (`Procfile.dev`). Vypína sa klávesmi `Ctrl+C` v termináli, kde beží.
+Then open <http://localhost:3000>. `bin/dev` starts the web server and continuous Tailwind CSS builds (`Procfile.dev`). Stop it with `Ctrl+C` in the terminal where it runs.
 
-### 5. Ukážkové účty
+### 5. Demo accounts
 
-Iba lokálne ukážkové účty vytvorené príkazom `bin/rails demo:seed`. Spoločné heslo: `Heslo-Demo-2026`
+Local demo accounts only, created by `bin/rails demo:seed`. Shared password: `Heslo-Demo-2026`
 
-| Rola | Meno | E-mail | Stav | Prihlásenie |
+| Role | Name | Email | State | Can log in |
 |---|---|---|---|---|
-| Tréner | Demo Tréner | `trener@example.com` | aktívny | áno |
-| Klient | Anna Nováková | `anna@example.com` | dokončená registrácia | áno |
-| Klient | Boris Horváth | `boris@example.com` | dokončená registrácia | áno |
-| Klient | Cyril Kováč | `cyril@example.com` | dokončená registrácia | áno |
-| Klient | Dana Nedokončená | `dana@example.com` | pozvánka neodoslaná, nemá účet | nie |
-| Klient | Emil Neaktívny | `emil@example.com` | deaktivovaný | nie |
+| Trainer | Demo Tréner | `trener@example.com` | active | yes |
+| Client | Anna Nováková | `anna@example.com` | registration completed | yes |
+| Client | Boris Horváth | `boris@example.com` | registration completed | yes |
+| Client | Cyril Kováč | `cyril@example.com` | registration completed | yes |
+| Client | Dana Nedokončená | `dana@example.com` | invitation not sent, no account | no |
+| Client | Emil Neaktívny | `emil@example.com` | deactivated | no |
 
-Tip: trénera a klienta naraz vyskúšate tak, že jedného prihlásite v bežnom okne prehliadača a druhého v anonymnom (súkromnom) okne.
+Tip: to try the trainer and a client at the same time, log one in in a normal browser window and the other in a private (incognito) window.
 
-Tip: celú registráciu klienta vyskúšate s Danou. Ako tréner otvorte v časti Klienti jej detail a kliknite na „Poslať pozvánku“. Pozvánka sa otvorí cez `letter_opener` (časť 6); odkaz z nej otvorte v anonymnom okne.
+Tip: try the whole client registration with Dana. As the trainer, open the detail of Dana in "Klienti" (Clients) and click "Poslať pozvánku" (Send invitation). The invitation opens through `letter_opener` (part 6); open the link from it in a private window.
 
-### 6. E-maily pri vývoji
+### 6. Emails in development
 
-Pri vývoji sa e-maily (pozvánky, obnova hesla) neposielajú. Zachytí ich `letter_opener` a každý e-mail sa otvorí ako stránka v prehliadači.
+In development, emails (invitations, password resets) are not sent. `letter_opener` catches them and each email opens as a page in the browser.
 
-### 7. Obnovenie ukážkových dát
+### 7. Refreshing demo data
 
-Opakovaný `bin/rails demo:seed` ponechá staré dáta aj ich dátumy. Ak chcete ukážkové dáta s novými dátumami:
+A repeated `bin/rails demo:seed` keeps the old data and their dates. To get demo data with fresh dates:
 
-> **Pozor:** `bin/rails db:reset` zmaže **všetky** lokálne dáta vo vývojovej databáze, nielen ukážkové. Nedá sa to vrátiť.
+> **Warning:** `bin/rails db:reset` deletes **all** local data in the development database, not only the demo data. It cannot be undone.
 
-1. Vypnite `bin/dev` (`Ctrl+C`).
-2. Spustite:
+1. Stop `bin/dev` (`Ctrl+C`).
+2. Run:
 
 ```bash
 bin/rails db:reset
 bin/rails demo:seed
 ```
 
-3. Znova spustite `bin/dev`.
+3. Start `bin/dev` again.
 
-### 8. Časté problémy
+### 8. Common problems
 
-**`Missing .env`** – `bin/setup` skončí, ak chýba `.env`. Riešenie:
+**`Missing .env`** – `bin/setup` stops if `.env` is missing. Fix:
 
 ```bash
 cp .env.example .env
 bin/setup
 ```
 
-**Nesprávna verzia Ruby** – `ruby -v` v priečinku projektu nevypíše verziu z `.ruby-version`. Nainštalujte ju (napr. `rbenv install 4.0.10`), otvorte nový terminál a overte znova `ruby -v`.
+**Wrong Ruby version** – `ruby -v` in the project folder does not print the version from `.ruby-version`. Install it (e.g. `rbenv install 4.0.10`), open a new terminal and check `ruby -v` again.
 
-**PostgreSQL nebeží** – `bin/setup` alebo `bin/dev` hlási, že sa nevie pripojiť k databáze, a `pg_isready` vypíše `no response`. Spustite PostgreSQL (napr. cez Homebrew `brew services start postgresql@18`), overte `pg_isready` a spustite znova `bin/setup`. Ak hlási chybu prihlásenia, vyplňte `DB_*` v `.env` (časť 2).
+**PostgreSQL is not running** – `bin/setup` or `bin/dev` reports that it cannot connect to the database, and `pg_isready` prints `no response`. Start PostgreSQL (e.g. with Homebrew `brew services start postgresql@18`), check `pg_isready` and run `bin/setup` again. If it reports an authentication error, fill in `DB_*` in `.env` (part 2).
 
-**Port 3000 je obsadený** – zistite, čo ho používa, a ukončite to:
+**Port 3000 is in use** – find out what uses it and stop it:
 
 ```bash
 lsof -i :3000
 ```
 
-Ak beží iná kópia `bin/dev`, ukončite ju `Ctrl+C`. Prípadne spustite aplikáciu na inom porte a otvorte <http://localhost:3001>:
+If another copy of `bin/dev` is running, stop it with `Ctrl+C`. Alternatively, run the app on another port and open <http://localhost:3001>:
 
 ```bash
 PORT=3001 bin/dev
 ```
 
-Aby odkazy v e-mailoch smerovali na správny port, nastavte v `.env` aj `APP_HOST=localhost:3001`.
+So that links in emails point to the right port, also set `APP_HOST=localhost:3001` in `.env`.
 
 ## Verification
 
@@ -170,21 +170,21 @@ bin/check          # full verification: database, lint, security, tests, asset b
 bundle exec rspec  # tests only
 ```
 
-## Testovanie na mobile
+## Testing on Phones
 
-PWA sa dá nainštalovať len cez HTTPS, preto sa lokálna aplikácia na telefónoch sprístupní cez dočasný Cloudflare Tunnel (`cloudflared`, bez účtu; `DESIGN.md` časť 3.4).
+A PWA can only be installed over HTTPS, so the local app is made available on phones through a temporary Cloudflare Tunnel (`cloudflared`, no account needed; `DESIGN.md` section 3.4).
 
-1. Spustite aplikáciu: `bin/dev`.
-2. V druhom termináli: `cloudflared tunnel --url http://localhost:3000`. Vypíše adresu napríklad `https://example-words.trycloudflare.com`.
-3. V `.env` nastavte `APP_HOST` na tento host (bez `https://`) a `APP_PROTOCOL=https`, potom reštartujte `bin/dev`, aby odkazy v pozvánkach a e-mailoch na obnovu hesla smerovali na tunel.
-4. Otvorte adresu tunela na telefónoch. Aplikáciu možno používať a nainštalovať ako PWA.
-5. Pozvánky sa otvárajú v `letter_opener` na notebooku; odkaz klientovi pošle moderátor.
+1. Start the app: `bin/dev`.
+2. In a second terminal: `cloudflared tunnel --url http://localhost:3000`. It prints an address such as `https://example-words.trycloudflare.com`.
+3. In `.env`, set `APP_HOST` to this host (without `https://`) and `APP_PROTOCOL=https`, then restart `bin/dev` so links in invitations and password reset emails point to the tunnel.
+4. Open the tunnel address on the phones. The app can be used and installed as a PWA.
+5. Invitations open in `letter_opener` on the laptop; the moderator sends the link to the client.
 
-Pravidlá:
+Rules:
 
-- Vývojové prostredie povoľuje len hosty končiace na `.trycloudflare.com`.
-- Adresa tunela sa pri každom spustení mení, kroky 2 – 3 sa opakujú.
-- Tunel beží len počas behu príkazu. Nikdy sa nepoužíva s produkčnými dátami ani prihlasovacími údajmi.
+- The development environment allows only hosts ending in `.trycloudflare.com`.
+- The tunnel address changes on every start; steps 2 – 3 are repeated.
+- The tunnel runs only while the command runs. It is never used with production data or production credentials.
 
 ## Production deployment
 

@@ -249,7 +249,7 @@ Rules:
 - Development allows hosts ending in `.trycloudflare.com` (`config.hosts << ".trycloudflare.com"` in `config/environments/development.rb`). No other host is added.
 - The tunnel address changes on every start; steps 2–3 are repeated each time.
 - The tunnel runs only while the command runs. It is never used with production data or production credentials.
-- `README.md` contains these steps in a section "Testovanie na mobile".
+- `README.md` contains these steps in a section "Testing on Phones".
 
 ---
 
