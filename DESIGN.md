@@ -1201,7 +1201,7 @@ Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implem
   - `public/offline.html` is a static Slovak file with `lang="sk"` and its own inline styles, with no dependency on the application or the database. It is the same exception to §2.4 as the static error pages in §6.4.
   - Phone installation through the tunnel (§3.4) is done by the owner after the verifier's `PASS` and before merging. The implementer and the verifier list it as a check for the owner; the verifier does not return `FAIL` only because it has not been done yet. The result, with any platform limits, is recorded in the pull-request description.
 - **SPEC coverage:** PWA and Internet Connection constraints.
-- **Done when:** automated tests check manifest content, service-worker cache rules, and the offline page; `bin/check` passes; after `PASS` and before merging, the owner installs the app through the tunnel (§3.4) on one Android and one iOS device and the result, with any platform limits, is recorded in the pull-request description.
+- **Done when:** automated tests check manifest content, service-worker cache rules, and the offline page; `bin/check` passes; after `PASS` and before merging, the owner installs the app through the tunnel (§3.4) on at least one real device (Android or iOS); a platform that was not tested is recorded as a limit, and the result, with any platform limits, is recorded in the pull-request description.
 
 ### Step 10 — Production Readiness and Final Acceptance
 
