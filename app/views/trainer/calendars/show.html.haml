@@ -4,6 +4,7 @@
   content_for :title, t("calendars.trainer.title")
   step = @view == "week" ? 7 : 1
   label = @view == "week" ? "#{l(@days.first, format: :date_only)} – #{l(@days.last, format: :date_only)}" : l(@date, format: :date_only)
+  hours = calendar_hours(@days, @ranges.to_a + @bookings.to_a)
 %h1.mb-4.text-2xl.font-bold= t("calendars.trainer.title")
 %div{ data: { controller: "calendar-view", calendar: @view, view_chosen: @view_chosen.to_s, calendar_view_week_url_value: trainer_calendar_path(calendar_link_params(date: @date, view: "week")) } }
   .mb-4.flex.flex-wrap.items-center.justify-between.gap-3
@@ -26,10 +27,10 @@
     .flex{ class: (@view == "week" ? "min-w-[42rem]" : nil) }
       .w-12.shrink-0
         .h-8
-        .relative{ style: "height: 72rem;" }
-          - 24.times do |hour|
-            %span.absolute.right-1.text-xs.text-gray-500{ style: "top: #{(hour * 100.0 / 24).round(3)}%;" }= format("%02d:00", hour)
+        .relative{ style: calendar_column_style(hours), data: { hours: "#{hours.begin}-#{hours.end}" } }
+          - hours.each do |hour|
+            %span.absolute.right-1.text-xs.text-gray-500{ style: "top: #{calendar_hour_top(hour, hours)}%;" }= format("%02d:00", hour)
       - @days.each do |day|
         .flex.min-w-24.flex-1.flex-col{ data: { date: day.iso8601 } }
           %p.h-8.border-l.border-gray-200.px-1.text-center.text-xs.font-semibold #{t("date.abbr_day_names")[day.wday]} #{l(day, format: :short_date)}
-          = render "day_column", date: day, ranges: @ranges, bookings: @bookings, now: @now, return_to: trainer_calendar_path(calendar_link_params(date: @date, view: @view))
+          = render "day_column", date: day, hours: hours, ranges: @ranges, bookings: @bookings, now: @now, return_to: trainer_calendar_path(calendar_link_params(date: @date, view: @view))

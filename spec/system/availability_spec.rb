@@ -33,7 +33,7 @@ RSpec.describe "Availability journey", type: :system do
         expect(page).to have_content("13:00–19:00")
 
         Capybara.using_session("client") do
-          sign_in client
+          log_in_through_form(client)
           visit client_calendar_path(date: date)
           expect(page).to have_content("08:00–09:00")
           expect(page).to have_content("11:00–12:00")

@@ -24,7 +24,7 @@ RSpec.describe "Cancellation journey", type: :system do
         expect(page).to have_content("Neskoré zrušenie")
 
         Capybara.using_session("trainer") do
-          sign_in trainer
+          log_in_through_form(trainer)
           visit trainer_calendar_path
           click_link "Zrušené"
           expect(page).to have_current_path(trainer_cancellations_path)
