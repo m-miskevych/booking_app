@@ -34,7 +34,7 @@ RSpec.describe "Booking journey", type: :system do
         expect(page).to have_content("Detail rezervácie")
 
         Capybara.using_session("client") do
-          sign_in boris
+          log_in_through_form(boris)
           visit client_calendar_path(date: date)
           expect(page).to have_no_content("10:30–11:30")
           expect(page).to have_no_content("10:00–11:00")

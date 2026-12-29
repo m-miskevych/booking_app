@@ -53,3 +53,4 @@ Use `type: description`: `docs: …`, `feat: …`, `fix: …`, `test: …`, `cho
 Add a short rule here whenever a pipeline run fails for a reason a rule could have prevented.
 
 - In system tests, after a click that changes the page, first wait for the new page (e.g. `have_current_path`), and only then fill in fields.
+- In a system test with several Capybara sessions, log in every session after the first through the login form (`log_in_through_form`), not with `sign_in`: the Warden helper logs in whichever request comes next, and a request from the other browser (e.g. a Turbo prefetch) can take it.
