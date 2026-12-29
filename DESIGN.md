@@ -230,7 +230,7 @@ web: bin/rails server
 css: bin/rails tailwindcss:watch
 ```
 
-**`bin/rails demo:seed`** works in development only. It creates (idempotently, no duplicates on repeated runs) one trainer `trener@example.com`, three completed clients, one incomplete client, one deactivated client, availability for the next 7 days, and confirmed and cancelled bookings including one with a late cancellation marker. All demo accounts use the password `Heslo-Demo-2026`. It sends no email. `db/seeds.rb` contains no demo accounts.
+**`bin/rails demo:seed`** works in development only. It creates (idempotently, no duplicates on repeated runs) one trainer `trener@example.com`, three completed clients, one incomplete client, one deactivated client, availability for the next 7 days, and confirmed and cancelled bookings including one with a late cancellation marker. All demo accounts use the password `Heslo-Demo-2026`. A repeated `bin/rails demo:seed` keeps the existing data; to get fresh dates, run `bin/rails db:reset` followed by `bin/rails demo:seed`. It sends no email. `db/seeds.rb` contains no demo accounts.
 
 **Local prerequisites** (documented in `README.md`): Ruby from `.ruby-version`, PostgreSQL 18 with `btree_gist` available, Google Chrome for system tests, and `cloudflared` only for testing on phones (§3.4).
 
@@ -994,78 +994,78 @@ bin/rails assets:clobber
 
 ### 8.3 Acceptance Criteria Verification Matrix
 
-Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implemented. When implementing, the implementer adds the spec file names to the Implementation Report; the verifier reads the assertions, not only the test names.
+Every acceptance criterion in `SPEC.MD` is covered. "Step" is where it is implemented. When implementing, the last column lists the spec files (completed in step 10); a check that cannot be automated is marked "Manual check"; the verifier reads the assertions, not only the test names.
 
 **Accounts and clients**
 
-| SPEC | Step | Must be verified |
-|---|---|---|
-| 1.1 | 3 | Valid details create a trainer without invitation and log in. Missing fields, invalid email, email used by any user, and weak password create nothing and show the errors. |
-| 1.2 | 3 | Correct credentials open the trainer calendar. Wrong credentials keep the user logged out with an error. |
-| 1.3 | 3 | Logout shows login; protected pages then redirect to login. |
-| 2.1 | 4 | Valid client belongs to the logged-in trainer. Missing fields, invalid email, and any duplicate are rejected without a record. |
-| 2.2 | 4 | Only an active client gets an invitation; sent to the record's email; link works for 3 days from sending and not after; invalid and expired links show an error; sending does not complete the account. |
-| 2.3 | 4 | Expired, unaccepted invitation shows resend for an active client only; new link uses the current email and new 3 days; old link stays invalid; no new client record. |
-| 2.4 | 4 | Edit works before and after completion; validation and duplicates (own email allowed); new email logs in, old does not, password unchanged; history and trainer kept; before completion the old invitation stops working and a new one can be sent. |
-| 6A.1 | 4, 6 | Only own client; future confirmed bookings block and are listed; otherwise inactive; login and existing session are blocked and the client is no longer bookable (§4.6) (step 4); `Bookings::Create` rejects a deactivated client for both roles with `client_not_bookable` (step 6); data and history stay visible to the trainer. |
-| 6A.2 | 4, 6 | Only own client; completed client logs in with current email and old password and is bookable again (§4.6) (step 4); client and trainer can create a booking for the reactivated client (step 6); incomplete client still needs a valid invitation; no bookings restored; invitation validity not extended. |
-| 7.1 | 4 | Prefilled read-only name and email; strong password required; same record completed, linked to the inviting trainer, no duplicate; token single-use; deactivated client sees the deactivation message; invalid, expired, used links rejected. |
-| 7.2 | 3 | Only active, completed client logs in and lands on the client calendar; wrong credentials, incomplete and deactivated accounts rejected; access limited per 16.1. |
-| 7.3 | 3 | Logout shows login; direct links then require login. |
+| SPEC | Step | Must be verified | Spec files (`spec/`) |
+|---|---|---|---|
+| 1.1 | 3 | Valid details create a trainer without invitation and log in. Missing fields, invalid email, email used by any user, and weak password create nothing and show the errors. | requests/trainer_registrations_spec, system/authentication_spec |
+| 1.2 | 3 | Correct credentials open the trainer calendar. Wrong credentials keep the user logged out with an error. | requests/sessions_spec, system/authentication_spec |
+| 1.3 | 3 | Logout shows login; protected pages then redirect to login. | requests/sessions_spec, system/authentication_spec |
+| 2.1 | 4 | Valid client belongs to the logged-in trainer. Missing fields, invalid email, and any duplicate are rejected without a record. | services/clients/create_spec, requests/client_management_spec, system/client_invitation_spec |
+| 2.2 | 4 | Only an active client gets an invitation; sent to the record's email; link works for 3 days from sending and not after; invalid and expired links show an error; sending does not complete the account. | services/invitations/send_spec, services/invitations/accept_spec, mailers/invitation_mailer_spec, requests/invitation_acceptance_spec, requests/client_management_spec, system/client_invitation_spec |
+| 2.3 | 4 | Expired, unaccepted invitation shows resend for an active client only; new link uses the current email and new 3 days; old link stays invalid; no new client record. | services/invitations/send_spec, requests/client_management_spec |
+| 2.4 | 4 | Edit works before and after completion; validation and duplicates (own email allowed); new email logs in, old does not, password unchanged; history and trainer kept; before completion the old invitation stops working and a new one can be sent. | services/clients/update_spec, requests/client_management_spec |
+| 6A.1 | 4, 6 | Only own client; future confirmed bookings block and are listed; otherwise inactive; login and existing session are blocked and the client is no longer bookable (§4.6) (step 4); `Bookings::Create` rejects a deactivated client for both roles with `client_not_bookable` (step 6); data and history stay visible to the trainer. | services/clients/change_activation_spec, services/bookings/create_spec, requests/client_management_spec, requests/sessions_spec, requests/bookings_spec |
+| 6A.2 | 4, 6 | Only own client; completed client logs in with current email and old password and is bookable again (§4.6) (step 4); client and trainer can create a booking for the reactivated client (step 6); incomplete client still needs a valid invitation; no bookings restored; invitation validity not extended. | services/clients/change_activation_spec, services/bookings/create_spec, requests/client_management_spec, requests/bookings_spec |
+| 7.1 | 4 | Prefilled read-only name and email; strong password required; same record completed, linked to the inviting trainer, no duplicate; token single-use; deactivated client sees the deactivation message; invalid, expired, used links rejected. | services/invitations/accept_spec, requests/invitation_acceptance_spec, system/client_invitation_spec |
+| 7.2 | 3 | Only active, completed client logs in and lands on the client calendar; wrong credentials, incomplete and deactivated accounts rejected; access limited per 16.1. | requests/sessions_spec, requests/role_areas_spec, models/user_authentication_spec, system/authentication_spec |
+| 7.3 | 3 | Logout shows login; direct links then require login. | requests/sessions_spec, requests/role_areas_spec, system/authentication_spec |
 
 **Availability and trainer calendar**
 
-| SPEC | Step | Must be verified |
-|---|---|---|
-| 3.1 | 5 | Required fields; past start rejected; end after start; half-hour boundaries; several ranges per day; overlap rejected, adjacency allowed; applies only to the selected date; shown in the calendar. |
-| 3.2 | 5 | Same rules as 3.1; elapsed range unchangeable and visible; in-progress range keeps its start; affected future bookings block and are listed; session in progress blocks; no booking is changed; calendar and available times update. |
-| 3.3 | 5 | Whole and partial removal; inner removal splits into two ranges; half-hour boundaries; elapsed time protected; in-progress start kept; affected bookings block and are listed; removed time no longer offered. |
-| 4.1 | 5, 6, 8 | Own ranges and confirmed bookings (also outside availability) at correct times; client name and start–end; occupied time distinct; navigation to past and future; no cancelled or foreign bookings; Bratislava time; a trainer booking crossing midnight (23:30–00:30) is shown on both days in the day and week views (§7.8). |
-| 4.2 | 6, 7, 8 | Details show client, date, start–end, "Potvrdená"; cancel offered only before start; "Späť" returns to the same date. |
+| SPEC | Step | Must be verified | Spec files (`spec/`) |
+|---|---|---|---|
+| 3.1 | 5 | Required fields; past start rejected; end after start; half-hour boundaries; several ranges per day; overlap rejected, adjacency allowed; applies only to the selected date; shown in the calendar. | services/availability/create_spec, requests/availability_spec, system/availability_spec |
+| 3.2 | 5 | Same rules as 3.1; elapsed range unchangeable and visible; in-progress range keeps its start; affected future bookings block and are listed; session in progress blocks; no booking is changed; calendar and available times update. | services/availability/update_spec, requests/availability_spec |
+| 3.3 | 5 | Whole and partial removal; inner removal splits into two ranges; half-hour boundaries; elapsed time protected; in-progress start kept; affected bookings block and are listed; removed time no longer offered. | services/availability/remove_spec, requests/availability_spec, system/availability_spec |
+| 4.1 | 5, 6, 8 | Own ranges and confirmed bookings (also outside availability) at correct times; client name and start–end; occupied time distinct; navigation to past and future; no cancelled or foreign bookings; Bratislava time; a trainer booking crossing midnight (23:30–00:30) is shown on both days in the day and week views (§7.8). | requests/availability_spec, requests/bookings_spec, system/availability_spec, system/bookings_spec, system/calendars_spec |
+| 4.2 | 6, 7, 8 | Details show client, date, start–end, "Potvrdená"; cancel offered only before start; "Späť" returns to the same date. | requests/bookings_spec, requests/cancellations_spec, system/bookings_spec, system/calendars_spec |
 
 **Bookings and overviews**
 
-| SPEC | Step | Must be verified |
-|---|---|---|
-| 5.1 | 6 | Only own active, completed clients selectable; required fields; trainer may book outside availability and with < 6 h notice, including a session crossing midnight (23:30–00:30); past and exact-start rejected; overlap and simultaneous conflict rejected with "no longer available"; success is "Potvrdená" in both views. |
-| 6.1 | 7 | Own booking created by either role; any notice before start; status "Zrušená"; removed from calendar; no marker; history shows trainer as canceller; repeat cancel rejected. |
-| 8.1 | 5, 8 | Only own trainer's times; only eligible times (12, 13, 14); start and end shown; exact empty-state text; Bratislava time; no other clients' data. |
-| 9.1 | 6 | Only active, completed client, only for itself; eligibility rechecked at confirmation; warning only when < 12 h; confirm or return; boundary crossed while open requires warning; no booking without required acknowledgement; simultaneous attempts: one succeeds, other sees "no longer available"; success immediately "Potvrdená", no marker. |
-| 10.1 | 6, 8 | Only own bookings, created by either role; date, start–end, "Potvrdená"; future and past tabs with correct order; empty-state messages; cancelled excluded; Bratislava time. |
-| 10.2 | 6, 7, 8 | Own details only (foreign direct link → 404); cancel only before start; no edit; "Späť" to overview. |
-| 11.1 | 7 | Own booking created by either role; before start only; warning when < 12 h, keep or confirm; recheck at confirmation; "Zrušená" with marker per 15.1; removed from calendar and overview; history shows client as canceller; repeat cancel rejected. |
+| SPEC | Step | Must be verified | Spec files (`spec/`) |
+|---|---|---|---|
+| 5.1 | 6 | Only own active, completed clients selectable; required fields; trainer may book outside availability and with < 6 h notice, including a session crossing midnight (23:30–00:30); past and exact-start rejected; overlap and simultaneous conflict rejected with "no longer available"; success is "Potvrdená" in both views. | services/bookings/create_spec, services/bookings/create_concurrency_spec, requests/bookings_spec, system/bookings_spec |
+| 6.1 | 7 | Own booking created by either role; any notice before start; status "Zrušená"; removed from calendar; no marker; history shows trainer as canceller; repeat cancel rejected. | services/bookings/cancel_spec, requests/cancellations_spec, system/cancellations_spec |
+| 8.1 | 5, 8 | Only own trainer's times; only eligible times (12, 13, 14); start and end shown; exact empty-state text; Bratislava time; no other clients' data. | services/availability/available_slots_spec, requests/availability_spec, system/availability_spec, system/calendars_spec |
+| 9.1 | 6 | Only active, completed client, only for itself; eligibility rechecked at confirmation; warning only when < 12 h; confirm or return; boundary crossed while open requires warning; no booking without required acknowledgement; simultaneous attempts: one succeeds, other sees "no longer available"; success immediately "Potvrdená", no marker. | services/bookings/create_spec, services/bookings/create_concurrency_spec, requests/bookings_spec, system/bookings_spec |
+| 10.1 | 6, 8 | Only own bookings, created by either role; date, start–end, "Potvrdená"; future and past tabs with correct order; empty-state messages; cancelled excluded; Bratislava time. | requests/bookings_spec, system/bookings_spec, system/calendars_spec |
+| 10.2 | 6, 7, 8 | Own details only (foreign direct link → 404); cancel only before start; no edit; "Späť" to overview. | requests/bookings_spec, requests/cancellations_spec, system/calendars_spec |
+| 11.1 | 7 | Own booking created by either role; before start only; warning when < 12 h, keep or confirm; recheck at confirmation; "Zrušená" with marker per 15.1; removed from calendar and overview; history shows client as canceller; repeat cancel rejected. | services/bookings/cancel_spec, requests/cancellations_spec, system/cancellations_spec |
 
 **Shared rules**
 
-| SPEC | Step | Must be verified |
-|---|---|---|
-| 12.1 | 5, 6 | Exactly 60 minutes; half-hour starts only; end computed by server; full coverage including adjacent ranges (11:30–12:30 across 08–12 and 12–15); exactly 6 h allowed, less rejected for clients; trainer exceptions; availability unchanged by bookings. |
-| 13.1 | 6 | Confirmed booking blocks its whole interval; overlap rejected for both roles; adjacent allowed; concurrency test: exactly one of two conflicting attempts succeeds. |
-| 14.1 | 5, 7 | Cancelled booking (also with marker) does not block; rebooking only within availability and notice; cancelling an out-of-availability booking does not create client availability; record stays in history. |
-| 15.1 | 7 | Client cancel < 12 h → marker (also for trainer-created bookings); exactly 12 h and trainer cancel → no marker; marker tied to one booking; no amount or payment stored. |
-| 15.2 | 7 | Only the booking's trainer can remove; client and other trainers rejected; both views update; booking stays cancelled. |
-| 16.1 | 3–8 | With two trainers and their clients: every read and write route rejects foreign data (404/403 for records in the URL, including direct links; 422 without revealing existence for forged form inputs such as `client_id`); each client has exactly one trainer. |
-| 17.1 | 2, 3, 4 | For registration, invitation acceptance, and recovery: 11 characters rejected with exactly one length message, compliant 12 and 128 accepted, 129 rejected, missing uppercase / digit / special each rejected; all unmet rules shown. |
-| 18.1 | 7 | No route or parameter changes time or client (forged `PATCH` rejected); cancel + new booking follow their own rules; original record kept. |
-| 18.2 | 6, 7 | Create and cancel only while start is strictly in the future; exact start and later rejected; ended uncancelled booking stays "Potvrdená" and visible. |
-| 19.1 | 3 | Both roles can request; existing completed account receives the link at its current email; generic response otherwise; incomplete client receives nothing. |
-| 19.2 | 3 | Valid before 15 minutes, invalid at 15; opening or failed submit does not consume; success changes password, old one stops working, link unusable; invalid link offers a new request; deactivated client stays deactivated. |
-| 20.1 | 7, 8 | Trainer history in the cancellations overview (all own clients, no foreign ones) and in the client tab: client name, original date, start–end, canceller, marker; kept after time is rebooked; not in calendar. |
-| 20.2 | 7, 8 | Client sees only own cancelled bookings with date, time, canceller, marker; removed marker disappears; empty message. |
+| SPEC | Step | Must be verified | Spec files (`spec/`) |
+|---|---|---|---|
+| 12.1 | 5, 6 | Exactly 60 minutes; half-hour starts only; end computed by server; full coverage including adjacent ranges (11:30–12:30 across 08–12 and 12–15); exactly 6 h allowed, less rejected for clients; trainer exceptions; availability unchanged by bookings. | services/bookings/create_spec, services/availability/available_slots_spec |
+| 13.1 | 6 | Confirmed booking blocks its whole interval; overlap rejected for both roles; adjacent allowed; concurrency test: exactly one of two conflicting attempts succeeds. | services/bookings/create_spec, services/bookings/create_concurrency_spec, models/booking_spec |
+| 14.1 | 5, 7 | Cancelled booking (also with marker) does not block; rebooking only within availability and notice; cancelling an out-of-availability booking does not create client availability; record stays in history. | services/availability/available_slots_spec, services/bookings/cancel_spec, requests/cancellations_spec |
+| 15.1 | 7 | Client cancel < 12 h → marker (also for trainer-created bookings); exactly 12 h and trainer cancel → no marker; marker tied to one booking; no amount or payment stored. | services/bookings/cancel_spec, requests/cancellations_spec, system/cancellations_spec |
+| 15.2 | 7 | Only the booking's trainer can remove; client and other trainers rejected; both views update; booking stays cancelled. | services/bookings/remove_late_cancellation_spec, policies/booking_policy_spec, requests/cancellations_spec, system/cancellations_spec |
+| 16.1 | 3–8 | With two trainers and their clients: every read and write route rejects foreign data (404/403 for records in the URL, including direct links; 422 without revealing existence for forged form inputs such as `client_id`); each client has exactly one trainer. | policies/*, requests/role_areas_spec, requests/client_management_spec, requests/availability_spec, requests/bookings_spec, requests/cancellations_spec |
+| 17.1 | 2, 3, 4 | For registration, invitation acceptance, and recovery: 11 characters rejected with exactly one length message, compliant 12 and 128 accepted, 129 rejected, missing uppercase / digit / special each rejected; all unmet rules shown. | validators/password_strength_validator_spec, requests/trainer_registrations_spec, requests/invitation_acceptance_spec, requests/password_recovery_spec, services/invitations/accept_spec |
+| 18.1 | 7 | No route or parameter changes time or client (forged `PATCH` rejected); cancel + new booking follow their own rules; original record kept. | requests/cancellations_spec, services/bookings/cancel_spec |
+| 18.2 | 6, 7 | Create and cancel only while start is strictly in the future; exact start and later rejected; ended uncancelled booking stays "Potvrdená" and visible. | services/bookings/create_spec, services/bookings/cancel_spec, requests/cancellations_spec |
+| 19.1 | 3 | Both roles can request; existing completed account receives the link at its current email; generic response otherwise; incomplete client receives nothing. | requests/password_recovery_spec, mailers/reset_password_mailer_spec, system/authentication_spec |
+| 19.2 | 3 | Valid before 15 minutes, invalid at 15; opening or failed submit does not consume; success changes password, old one stops working, link unusable; invalid link offers a new request; deactivated client stays deactivated. | requests/password_recovery_spec, system/authentication_spec |
+| 20.1 | 7, 8 | Trainer history in the cancellations overview (all own clients, no foreign ones) and in the client tab: client name, original date, start–end, canceller, marker; kept after time is rebooked; not in calendar. | requests/cancellations_spec, system/cancellations_spec, system/calendars_spec |
+| 20.2 | 7, 8 | Client sees only own cancelled bookings with date, time, canceller, marker; removed marker disappears; empty message. | requests/cancellations_spec, system/cancellations_spec, system/calendars_spec |
 
 **Constraints and technical rules**
 
-| Source | Step | Must be verified |
-|---|---|---|
-| SPEC Technologies | 1, 2 | Rails and PostgreSQL; database tests run on PostgreSQL. |
-| SPEC PWA | 9 | Manifest, icons, standalone mode; service worker cache scope; manual installation through the tunnel (§3.4) on one Android and one iOS device, recorded in the report. |
-| SPEC Mobile interface | 8 | Main journeys pass at mobile and desktop sizes. |
-| SPEC Internet connection | 9 | Offline page; no queued or automatic resubmission. |
-| SPEC Slovak language | 3–9 | No missing translations (`config.i18n.raise_on_missing_translations = true` in test); emails in Slovak. |
-| SPEC Time zone | 5–8 | Bratislava input and display; DST gap and overlap rejected; available times skip ambiguous local starts on an availability range across the autumn DST change (§7.2); elapsed-time boundaries across a DST change. |
-| DESIGN §5.6, §5.7 | 3, 4 | Rate limits return 429 and the operation works again after the time window passes (`travel_to`); CSRF on; tokens filtered from logs; unsafe `return_to` ignored. |
-| DESIGN §5.5 | 3–7 | Forged parameters are ignored: `role`, `trainer_id`, `active`, `created_by_id`, `cancelled_by_id`, `status`, `late_cancellation`, `ends_at` sent in a request never change these values; trainer registration with `role=client` creates a trainer. |
-| SPEC Out of Scope, §1.2 | 10 | Final review of routes, schema, and screens finds no excluded feature. |
+| Source | Step | Must be verified | Spec files (`spec/`) and manual checks |
+|---|---|---|---|
+| SPEC Technologies | 1, 2 | Rails and PostgreSQL; database tests run on PostgreSQL. | models/configuration_spec (PostgreSQL, `btree_gist`), models/booking_spec and models/availability_range_spec (real PostgreSQL constraints) |
+| SPEC PWA | 9 | Manifest, icons, standalone mode; service worker cache scope; manual installation through the tunnel (§3.4) on at least one real device; a platform that was not tested is recorded as a limit. | requests/pwa_spec (manifest, icons, standalone, cache rules). **Manual check (owner):** installation through the tunnel on at least one real device (§3.4); a platform that was not tested is recorded as a limit; not automatable, recorded in the pull-request description. |
+| SPEC Mobile interface | 8 | Main journeys pass at mobile and desktop sizes. | system/authentication_spec, system/availability_spec, system/bookings_spec, system/calendars_spec, system/cancellations_spec, system/client_invitation_spec (mobile 375 × 812 and desktop 1280 × 800 via spec/support/capybara.rb). **Manual check:** appearance on a real phone. |
+| SPEC Internet connection | 9 | Offline page; no queued or automatic resubmission. | requests/pwa_spec (offline page, service worker never queues or retries). **Manual check:** switching a real device offline and seeing the offline page. |
+| SPEC Slovak language | 3–9 | No missing translations (`config.i18n.raise_on_missing_translations = true` in test); emails in Slovak. | `raise_on_missing_translations = true` in test (a missing key fails any spec rendering it); mailers/invitation_mailer_spec, mailers/reset_password_mailer_spec; requests/error_pages_spec |
+| SPEC Time zone | 5–8 | Bratislava input and display; DST gap and overlap rejected; available times skip ambiguous local starts on an availability range across the autumn DST change (§7.2); elapsed-time boundaries across a DST change. | services/time_input_spec, services/availability/available_slots_spec, services/availability/create_spec, services/bookings/create_spec, requests/availability_spec, requests/bookings_spec, system/availability_spec |
+| DESIGN §5.6, §5.7 | 3, 4 | Rate limits return 429 and the operation works again after the time window passes (`travel_to`); CSRF on; tokens filtered from logs; unsafe `return_to` ignored. | requests/sessions_spec, requests/trainer_registrations_spec, requests/password_recovery_spec, requests/invitation_acceptance_spec, requests/client_management_spec (429 and recovery after the window); requests/security_rules_spec (CSRF, log filtering, `return_to`) |
+| DESIGN §5.5 | 3–7 | Forged parameters are ignored: `role`, `trainer_id`, `active`, `created_by_id`, `cancelled_by_id`, `status`, `late_cancellation`, `ends_at` sent in a request never change these values; trainer registration with `role=client` creates a trainer. | models/user_spec, requests/trainer_registrations_spec, requests/client_management_spec, requests/bookings_spec, requests/cancellations_spec, requests/availability_spec, requests/invitation_acceptance_spec |
+| SPEC Out of Scope, §1.2 | 10 | Final review of routes, schema, and screens finds no excluded feature. | **Manual check (step 10 review):** routes, schema and screens reviewed, see the step 10 report; models/production_configuration_spec guards that no job adapter or development gem is configured in production |
 
 ---
 

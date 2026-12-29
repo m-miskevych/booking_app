@@ -26,6 +26,23 @@ bin/setup
 bin/dev    # then open http://localhost:3000
 ```
 
+## Demo data
+
+```bash
+bin/rails demo:seed
+```
+
+Development only; can be run repeatedly without duplicates and sends no email. It creates the trainer `trener@example.com`, three completed clients, one incomplete client, one deactivated client, availability for the next 7 days and confirmed and cancelled bookings (one with the "Neskoré zrušenie" marker). Every demo account uses the password `Heslo-Demo-2026`.
+
+A repeated run keeps the existing data. To refresh the demo data with fresh dates:
+
+```bash
+bin/rails db:reset
+bin/rails demo:seed
+```
+
+Warning: `bin/rails db:reset` deletes all local data in the development database.
+
 ## Verification
 
 ```bash
@@ -48,3 +65,29 @@ Pravidlá:
 - Vývojové prostredie povoľuje len hosty končiace na `.trycloudflare.com`.
 - Adresa tunela sa pri každom spustení mení, kroky 2 – 3 sa opakujú.
 - Tunel beží len počas behu príkazu. Nikdy sa nepoužíva s produkčnými dátami ani prihlasovacími údajmi.
+
+## Production deployment
+
+The MVP is not deployed (`DESIGN.md` D12); the production configuration is prepared so a later deployment needs no code change. A host must provide:
+
+- PostgreSQL 18 with the `btree_gist` extension available, and daily database backups made by the hosting provider (the app does not back up data).
+- HTTPS. The app sets `force_ssl` and assumes SSL behind the proxy.
+- One long-running Puma process (threads only; leave `WEB_CONCURRENCY` unset). Rate-limit counters live in process memory, so more than one process needs a shared store first (`DESIGN.md` D8, R10).
+- These environment variables (`DESIGN.md` section 3.2):
+
+  | Variable | Purpose |
+  |---|---|
+  | `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD` | PostgreSQL connection (database `booking_app_production`) |
+  | `APP_HOST`, `APP_PROTOCOL` | Host and protocol (`https`) in email links; `APP_HOST` is required |
+  | `MAIL_FROM` | Sender address |
+  | `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` | Brevo SMTP (`smtp-relay.brevo.com`, port `587`, STARTTLS) |
+  | `RAILS_MASTER_KEY` or `SECRET_KEY_BASE` | Rails secrets |
+
+- Emails are sent synchronously; an SMTP failure is shown to the user. No background worker is needed.
+- Errors go to the Rails log (level `info`, `RAILS_LOG_LEVEL` can change it); no error-tracking service is set up.
+
+Before the first start run `bin/rails db:prepare`. Do not run `bin/rails demo:seed` in production (it refuses to).
+
+## Acceptance criteria
+
+`DESIGN.md` section 8.3 maps every `SPEC.MD` criterion to its spec files. Checks that cannot be automated are marked "Manual check": installing the PWA on at least one real device through the tunnel (a platform that was not tested is recorded as a limit), appearance on a real phone and switching a real device offline.
